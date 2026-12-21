@@ -1,0 +1,98 @@
+---
+title: Getting Started
+description: Install ARC Core, select services, configure a model and start the local system.
+---
+
+import { Aside, Badge, FileTree, LinkButton, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Linux" variant="note" /> <Badge text="Python 3.11+" variant="note" />
+
+This guide takes you from a clean Linux environment to a running Core installation. Install model weights separately; ARCI does not download them.
+
+<Aside type="caution" title="Runtime dependency">
+  The current Inference Runtime package metadata declares NVIDIA CUDA libraries as required. Check the Runtime repository's current installation requirements before selecting that service.
+</Aside>
+
+## Before you start
+
+Have Git and [uv](https://docs.astral.sh/uv/) available. The installer can offer prerequisite installation when run interactively with automatic dependency handling. A supported GGUF model must already be available before the Inference Runtime can start.
+
+## Install and start
+
+<Steps>
+  1. Download the installer and inspect it before execution.
+
+     ```bash
+     curl -fsSLo install.sh https://raw.githubusercontent.com/ARC-V2-AI/installer/main/install.sh
+     less install.sh
+     bash install.sh
+     ```
+
+  2. Choose the installation mode.
+
+     ARCI can install Core as a user tool or create a development checkout. It runs Core's first-start setup after installation.
+
+  3. Discover and install services from the Registry.
+
+     ```bash
+     arc list --native
+     arc install inference-runtime
+     arc install memory
+     ```
+
+     The Registry is the catalog; Forge validates service metadata, resolves declared ARC-service dependencies and records resolved commits in `~/arc/arc.lock`.
+
+  4. Configure the Runtime model and start Core.
+
+     ```bash
+     nano ~/arc/.env
+     arc --autofix
+     arc status
+     ```
+</Steps>
+
+## Minimal model configuration
+
+Set the model path to a real GGUF file. The values below keep the normal API port and let Runtime choose its initial GPU layer count.
+
+```dotenv
+ARC_RUNTIME_MODEL_PATH=/absolute/path/to/model.gguf
+ARC_RUNTIME_N_CTX=8192
+ARC_RUNTIME_N_GPU_LAYERS=auto
+ARC_RUNTIME_N_BATCH=256
+ARC_RUNTIME_PORT=7842
+```
+
+Add `ARC_RUNTIME_MMPROJ_PATH` only when the selected vision model requires a matching projector.
+
+<FileTree>
+  - ~/arc/
+    - .env
+    - arc.lock
+    - services.arc.yaml
+    - arc.log
+    - models/
+      - model.gguf
+      - mmproj-model.gguf
+    - runtime/
+</FileTree>
+
+## Default local endpoints
+
+| Service | Address |
+|---|---|
+| Inference Runtime | `http://127.0.0.1:7842/v1/` |
+| ARC Memory | `http://127.0.0.1:7843` |
+
+<Aside type="caution" title="Leave ports at their defaults">
+  Keep Runtime on `7842` and Memory on `7843` unless you have a concrete reason to change them. Memory's embedding URL defaults to Runtime on `7842`; clients and scripts may also use these addresses.
+</Aside>
+
+## Next steps
+
+- [Full environment variable reference](../configuration/environment-variables/)
+- [Runtime tuning and API](../reference/inference-runtime/)
+- [Start, stop and troubleshoot services](../operation/)
+- [Understand the architecture](../architecture/)
+
+<LinkButton href="../reference/inference-runtime/" variant="secondary" icon="right-arrow">Open Runtime reference</LinkButton>

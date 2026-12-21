@@ -1,0 +1,92 @@
+---
+title: Operation
+description: Start, inspect, stop, update and troubleshoot ARC services.
+---
+
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Operations" variant="note" />
+
+## Start and inspect
+
+```bash
+arc
+arc status
+arc list
+arc list --native
+arc info <service-id>
+```
+
+- `arc status` reports Core and service state, readiness/health, process IDs, uptime, restarts and last errors.
+- `arc list` shows installed services; `arc list --native` reads the Registry catalog and offers interactive installation.
+- `arc info` displays the metadata for one installed service.
+
+## Stop, update and remove
+
+<Steps>
+  1. Stop Core so managed processes release imported package code.
+
+     ```bash
+     arc stop
+     ```
+
+  2. Update the installed services.
+
+     ```bash
+     arc update
+     ```
+
+  3. Start Core again and inspect service health.
+
+     ```bash
+     arc
+     arc status
+     ```
+</Steps>
+
+To stop or remove one service:
+
+```bash
+arc stop <service-id>
+arc remove <service-id>
+```
+
+Core refuses to stop a service when active dependants still require it. Review the dependency chain before removing a service.
+
+## Logs
+
+| Command | Use |
+|---|---|
+| `arc logs` | Recent Core/service logs. |
+| `arc logs --level ERROR` | Focus on errors. |
+| `arc logs --service inference-runtime` | Filter to one service. |
+| `arc logs --follow` | Follow new log entries. |
+| `arc logs --lines 100` | Show a bounded number of lines. |
+
+Use `arc logs --help` for the installed version's exact flags.
+
+## Lifecycle behavior
+
+Pulse handles startup ordering and supervision. When dependency waiting is enabled, it waits for required services to become ready before starting dependants. It checks `healthy()` separately and applies the configured policy after the unhealthy-check threshold.
+
+| Setting in service metadata | Supported behavior |
+|---|---|
+| Restart | `always`, `on-failure`, `never` |
+| Health action | `ignore`, `restart`, `stop` |
+
+## Troubleshooting
+
+<Aside type="tip" title="Start with the service state">
+  Run `arc status` before restarting everything. The readiness reason, health reason and last error usually identify the failing boundary.
+</Aside>
+
+| Symptom | First checks |
+|---|---|
+| Service does not start | `arc status`, then `arc logs --level ERROR`; check system dependencies and its configured module. |
+| Dependant service remains stopped | Check whether its dependencies report ready. |
+| Runtime starts but requests fail | Check model/projector paths and `GET http://127.0.0.1:7842/v1/runtime/status`. |
+| Runtime appears unchanged after update | Check `GET http://127.0.0.1:7842/v1/runtime/version` and confirm the service restarted. |
+| Memory API is unavailable | Check `http://127.0.0.1:7843/health`, database path and bind/token configuration. |
+| Installed revision is unexpected | Inspect `~/arc/arc.lock` and the recorded source commit. |
+
+System-dependency checks report missing requirements; they do not automatically install arbitrary OS libraries.

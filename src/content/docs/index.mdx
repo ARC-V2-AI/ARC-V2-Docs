@@ -1,114 +1,68 @@
 ---
 title: ARC V2 Documentation
-description: Documentation for installing, configuring, operating and extending ARC V2.
+description: Practical documentation for installing, configuring, operating and extending ARC V2.
 template: splash
 tableOfContents: false
 hero:
-  title: ARC V2 Documentation
-  tagline: Building local AI, one problem at a time.
-  actions:
-    - text: Get started
-      link: /getting-started/
-      icon: right-arrow
-    - text: GitHub organization
-      link: https://github.com/ARC-V2-AI
-      icon: external
-      variant: minimal
+  title: ARC V2
+  tagline: Local-first AI, built from focused services. Find the setup, configuration or interface detail you need.
 ---
 
-import { Card, CardGrid } from "@astrojs/starlight/components";
+import { Badge, Code, Icon, LinkButton } from '@astrojs/starlight/components';
 
-Technical documentation for the ARC V2 ecosystem, grounded in current repository implementations. Use the guides to install and operate ARC, and reference pages for service APIs, configuration, and developer contracts.
+export const installCommand = 'curl -fsSLo install.sh https://raw.githubusercontent.com/ARC-V2-AI/installer/main/install.sh && less install.sh && bash install.sh';
 
-## Getting started
+<div class="arc-home-intro">
+  <div class="arc-home-status">
+    <Badge text="Linux-first" variant="note" />
+    <Badge text="Active development" variant="caution" />
+  </div>
+  <p class="arc-home-lead">A practical map of ARC: install the system, understand the service boundaries, tune the local runtime and operate the pieces independently.</p>
+  <div class="arc-home-actions">
+    <LinkButton href="/ARC-V2-Docs/getting-started/" icon="right-arrow">Get started</LinkButton>
+    <LinkButton href="/ARC-V2-Docs/architecture/" variant="secondary" icon="right-arrow">Explore the architecture</LinkButton>
+  </div>
+</div>
 
-<CardGrid>
-  <Card title="Getting Started" href="/getting-started/" icon="rocket">
-    Install ARC V2 Core, prepare the environment and run your first ARC
-    instance.
-  </Card>
-  <Card
-    title="Configuration"
-    href="/configuration/environment-variables/"
-    icon="setting"
-  >
-    Configure ARC V2 through environment variables, including runtime paths and
-    system settings.
-  </Card>
-  <Card
-    title="Building a Service"
-    href="/guides/building-a-service/"
-    icon="puzzle"
-  >
-    Learn how to create, package and install an independently managed ARC V2
-    service.
-  </Card>
-</CardGrid>
+## Find what you need
 
-## Further documentation
+<div class="arc-doc-index">
+  <a href="/ARC-V2-Docs/getting-started/">
+    <span class="arc-doc-index__label">01 · SETUP</span>
+    <strong>Install ARC</strong>
+    <span>Prerequisites, installer, services and first start.</span>
+  </a>
+  <a href="/ARC-V2-Docs/configuration/environment-variables/">
+    <span class="arc-doc-index__label">02 · CONFIGURATION</span>
+    <strong>Configure the system</strong>
+    <span>Every Core, Runtime and Memory environment variable.</span>
+  </a>
+  <a href="/ARC-V2-Docs/reference/inference-runtime/">
+    <span class="arc-doc-index__label">03 · INFERENCE</span>
+    <strong>Tune the Runtime</strong>
+    <span>Context, VRAM, throughput, sampling and multimodal inputs.</span>
+  </a>
+  <a href="/ARC-V2-Docs/operation/">
+    <span class="arc-doc-index__label">04 · OPERATIONS</span>
+    <strong>Run and troubleshoot</strong>
+    <span>Service health, logs, updates and common failure paths.</span>
+  </a>
+</div>
 
-<CardGrid>
-  <Card title="Architecture" href="/architecture/" icon="network">
-    Understand the Core, component responsibilities, service lifecycle and
-    communication architecture.
-  </Card>
-  <Card title="Development" href="/development/" icon="code">
-    Explore development interfaces, service contracts and integration patterns.
-  </Card>
-  <Card title="Operation" href="/operation/" icon="terminal">
-    Learn about startup, installation, supervision and runtime management.
-  </Card>
-</CardGrid>
+## Install command
 
+Download the bootstrap first so you can inspect it before running it.
 
+<Code code={installCommand} lang="bash" title="Linux · ARCI bootstrap" />
 
-## System reference
+## Reference
 
-<CardGrid>
-  <Card title="Core CLI" href="/reference/core-cli/" icon="terminal">Commands for startup, Registry-backed installation, status, logs, updates and ARC Code.</Card>
-  <Card title="Inference Runtime" href="/reference/inference-runtime/" icon="server">OpenAI-compatible endpoints, context lifecycle, events, multimodal inputs and Runtime configuration.</Card>
-  <Card title="Inference Client" href="/reference/inference-client/" icon="code">Python SDK, Agent orchestration, tools, durable sessions, files and Runtime context boundaries.</Card>
-  <Card title="Memory Service" href="/reference/memory-service/" icon="database">Persistent identity, directives, retrieval, namespaces and local HTTP API.</Card>
-  <Card title="Registry" href="/reference/registry/" icon="list">Official service catalog, metadata schema, refs and release coordination.</Card>
-  <Card title="Installer" href="/reference/installer/" icon="download">ARCI modes, options, Registry handoff and bootstrap trust boundary.</Card>
-</CardGrid>
+- [Core CLI](./reference/core-cli/)
+- [Inference Client SDK](./reference/inference-client/)
+- [ARC Memory Service](./reference/memory-service/)
+- [Registry](./reference/registry/)
+- [Building an ARC service](./guides/building-a-service/)
 
-## Development and operations
+<Icon name="github" /> **Source code:** [ARC-V2-AI on GitHub](https://github.com/ARC-V2-AI)
 
-<CardGrid>
-  <Card title="Development workflow" href="/development/" icon="git-branch">Repository ownership, CI checks, cross-project contracts and release/tag sequence.</Card>
-  <Card title="Operate ARC" href="/operation/" icon="activity">Start, inspect, stop, update and troubleshoot Core and services.</Card>
-  <Card title="Environment variables" href="/configuration/environment-variables/" icon="setting">Core configuration precedence and settings owned by Runtime and Memory.</Card>
-</CardGrid>
-
-## About the project
-
-ARC V2 is an independent open-source project. The website contains information about its origins, motivation and development direction.
-
-<CardGrid>
-  <Card
-    title="Project website"
-    href="https://arc-v2-ai.github.io/"
-    icon="external"
-  >
-    Project overview, background, history and the ideas behind ARC V2.
-  </Card>
-  <Card
-    title="GitHub organization"
-    href="https://github.com/ARC-V2-AI"
-    icon="github"
-  >
-    Browse the source code, repositories and ongoing development.
-  </Card>
-  <Card
-    title="ARC V2 Core"
-    href="https://github.com/ARC-V2-AI/ARC-V2-Core"
-    icon="code"
-  >
-    Explore the operating foundation and its implementation.
-  </Card>
-</CardGrid>
-
----
-
-<small>ARC V2 · Technical Documentation · Under active development</small>
+<small>Documentation describes the current repository implementation. Check the linked source and release when a detail is version-sensitive.</small>
