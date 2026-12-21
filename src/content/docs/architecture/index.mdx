@@ -15,7 +15,7 @@ ARC separates installation, supervision, model inference, agent orchestration an
 <Mermaid
   label="ARC V2 architecture and service relationships"
   caption="Control-plane components install and supervise service processes. Applications use the Client to talk to Runtime and Memory."
-  code={\`flowchart TD
+  code={`flowchart TD
     ARCI["ARCI installer"] --> Core["ARC Core"]
     Registry["ARC Registry"] --> Forge["Forge · install and lock"]
     Core --> Forge
@@ -27,7 +27,7 @@ ARC separates installation, supervision, model inference, agent orchestration an
     Client["Inference Client / Agent"] -->|"HTTP inference"| Runtime
     Client -->|"HTTP memory"| Memory
     Util["ARC Util"] -.-> Core
-    Util -.-> Runtime\`}
+    Util -.-> Runtime`}
 />
 
 ## Responsibilities
@@ -36,7 +36,7 @@ ARC separates installation, supervision, model inference, agent orchestration an
 |---|---|---|
 | **ARCI** | Linux bootstrap and initial Core setup | Model weights or service supervision |
 | **Registry** | Service IDs, repository refs and declared metadata | Installing or running services |
-| **Forge** | Source resolution, validation, package installation and \`arc.lock\` | Runtime health monitoring |
+| **Forge** | Source resolution, validation, package installation and `arc.lock` | Runtime health monitoring |
 | **Pulse** | Startup order, readiness, health, restarts and shutdown | Service implementation logic |
 | **Service Runner** | Service context, process execution and status/result IPC | System-wide service selection |
 | **Inference Runtime** | Model loading, prompt rendering, generation and media processing | Durable Agent transcript |
@@ -47,19 +47,19 @@ ARC separates installation, supervision, model inference, agent orchestration an
 ## Three different dependency types
 
 - **Python dependencies** are resolved by uv from each package's project metadata.
-- **ARC service dependencies** use service IDs in \`[tool.arc.service].depends\`; Forge resolves them and Pulse uses them for startup ordering.
+- **ARC service dependencies** use service IDs in `[tool.arc.service].depends`; Forge resolves them and Pulse uses them for startup ordering.
 - **System dependencies** declare OS libraries or commands. Core checks them separately; this does not mean every missing system package is automatically installed.
 
 ## Where state lives
 
 | State | Owner | Persistence |
 |---|---|---|
-| Installed service versions and source commits | Forge | \`~/arc/arc.lock\` |
-| Service configuration | Core / Pulse | \`~/arc/services.arc.yaml\` |
+| Installed service versions and source commits | Forge | `~/arc/arc.lock` |
+| Service configuration | Core / Pulse | `~/arc/services.arc.yaml` |
 | Running service state | Pulse / Runner | Process lifecycle |
 | Full Agent transcript and tool results | Inference Client | Client-side session storage |
 | Current inference KV state | Runtime | Process memory; optional bounded snapshots |
-| Long-term facts, preferences and episodes | Memory | SQLite database, normally \`~/arc/memory.arc.db\` |
+| Long-term facts, preferences and episodes | Memory | SQLite database, normally `~/arc/memory.arc.db` |
 
 <Aside type="note" title="Do not confuse Runtime context with conversation storage">
   Runtime retained contexts are bounded, process-local inference accelerators. They are lost when Runtime restarts. The Client owns the durable transcript; Memory stores selected long-term records independently.
