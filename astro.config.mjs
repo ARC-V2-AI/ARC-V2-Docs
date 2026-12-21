@@ -16,7 +16,7 @@ export default defineConfig({
         src: './src/assets/arc-mark.svg',
         alt: 'ARC V2',
       },
-      favicon: \`\${docsBase}/favicon.svg\`,
+      favicon: '/ARC-V2-Docs/favicon.svg',
       social: [
         {
           icon: 'github',
