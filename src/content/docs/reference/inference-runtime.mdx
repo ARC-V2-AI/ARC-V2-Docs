@@ -10,17 +10,17 @@ import { Aside, Badge, LinkButton, Tabs, TabItem } from '@astrojs/starlight/comp
 The Inference Runtime loads the GGUF model, renders model-native prompts, tokenizes input, serializes generation and exposes an OpenAI-compatible API with ARC-specific runtime endpoints.
 
 <Aside type="caution" title="Local service boundary">
-  The Runtime binds to \`127.0.0.1\` and currently has no authentication or per-client authorization. Do not expose port \`7842\` directly to an external network. The current package metadata declares NVIDIA CUDA libraries as required.
+  The Runtime binds to `127.0.0.1` and currently has no authentication or per-client authorization. Do not expose port `7842` directly to an external network. The current package metadata declares NVIDIA CUDA libraries as required.
 </Aside>
 
 ## Quick reference
 
 | Item | Current behavior |
 |---|---|
-| Default base URL | \`http://127.0.0.1:7842/v1/\` |
-| Main model | Local GGUF from \`ARC_RUNTIME_MODEL_PATH\` |
+| Default base URL | `http://127.0.0.1:7842/v1/` |
+| Main model | Local GGUF from `ARC_RUNTIME_MODEL_PATH` |
 | Request model | One shared primary model context, serialized by a request queue |
-| Streaming | OpenAI-compatible SSE when \`"stream": true\` |
+| Streaming | OpenAI-compatible SSE when `"stream": true` |
 | Multimodal | Depends on the loaded backend, projector and registered adapters |
 | Durable conversation history | Owned by the Client, not Runtime |
 
@@ -30,39 +30,39 @@ The Inference Runtime loads the GGUF model, renders model-native prompts, tokeni
   <TabItem label="Chat and models">
     | Method | Path | Purpose |
     |---|---|---|
-    | GET | \`/v1\` | API root |
-    | GET | \`/v1/models\` | OpenAI-compatible model list |
-    | GET | \`/v1/model\` | Runtime model metadata |
-    | POST | \`/v1/chat/completions\` | Chat completion and multimodal chat |
-    | POST | \`/v1/completions\` | Text completion |
-    | POST | \`/v1/embeddings\` | Embedding generation |
-    | POST | \`/v1/tokenize\` | Tokenize input |
+    | GET | `/v1` | API root |
+    | GET | `/v1/models` | OpenAI-compatible model list |
+    | GET | `/v1/model` | Runtime model metadata |
+    | POST | `/v1/chat/completions` | Chat completion and multimodal chat |
+    | POST | `/v1/completions` | Text completion |
+    | POST | `/v1/embeddings` | Embedding generation |
+    | POST | `/v1/tokenize` | Tokenize input |
   </TabItem>
   <TabItem label="Inspection and contexts">
     | Method | Path | Purpose |
     |---|---|---|
-    | GET | \`/v1/runtime/version\` | Running module/version and route registration check |
-    | GET | \`/v1/runtime/status\` | Model and runtime status |
-    | GET | \`/v1/runtime/capabilities\` | Advertised capabilities |
-    | GET | \`/v1/runtime/memory\` | Resource status |
-    | POST | \`/v1/context/inspect\` | Inspect the rendered prompt and token budget |
-    | GET | \`/v1/runtime/events\` | Runtime event stream |
-    | GET | \`/v1/runtime/events/status\` | Event channel status |
-    | POST | \`/v1/runtime/contexts\` | Create retained context |
-    | GET/DELETE | \`/v1/runtime/contexts/{context_id}\` | Inspect or release a context |
-    | POST | \`/v1/runtime/contexts/{context_id}/suspend\` | Snapshot the active context |
-    | POST | \`/v1/runtime/contexts/{context_id}/resume\` | Restore a compatible snapshot |
-    | POST | \`/v1/runtime/cache/clear\` | Administrative global cache clear |
-    | POST | \`/v1/runtime/tool-code/validate\` | Validate a generated Python tool program |
+    | GET | `/v1/runtime/version` | Running module/version and route registration check |
+    | GET | `/v1/runtime/status` | Model and runtime status |
+    | GET | `/v1/runtime/capabilities` | Advertised capabilities |
+    | GET | `/v1/runtime/memory` | Resource status |
+    | POST | `/v1/context/inspect` | Inspect the rendered prompt and token budget |
+    | GET | `/v1/runtime/events` | Runtime event stream |
+    | GET | `/v1/runtime/events/status` | Event channel status |
+    | POST | `/v1/runtime/contexts` | Create retained context |
+    | GET/DELETE | `/v1/runtime/contexts/{context_id}` | Inspect or release a context |
+    | POST | `/v1/runtime/contexts/{context_id}/suspend` | Snapshot the active context |
+    | POST | `/v1/runtime/contexts/{context_id}/resume` | Restore a compatible snapshot |
+    | POST | `/v1/runtime/cache/clear` | Administrative global cache clear |
+    | POST | `/v1/runtime/tool-code/validate` | Validate a generated Python tool program |
   </TabItem>
   <TabItem label="Media and content">
     | Method | Path | Purpose |
     |---|---|---|
-    | POST | \`/v1/content/process\` | Process supported file content |
-    | GET | \`/v1/runtime/content/processors\` | List content processors |
-    | POST | \`/v1/audio/transcriptions\` | Speech-to-text |
-    | POST | \`/v1/audio/speech\` | Text-to-speech |
-    | GET | \`/v1/runtime/audio/providers\` | STT/TTS provider status |
+    | POST | `/v1/content/process` | Process supported file content |
+    | GET | `/v1/runtime/content/processors` | List content processors |
+    | POST | `/v1/audio/transcriptions` | Speech-to-text |
+    | POST | `/v1/audio/speech` | Text-to-speech |
+    | GET | `/v1/runtime/audio/providers` | STT/TTS provider status |
   </TabItem>
 </Tabs>
 
@@ -74,27 +74,27 @@ The settings below change different parts of inference. Start with one change at
 
 | Goal | Setting | Effect and trade-off |
 |---|---|---|
-| Fit more model weights on GPU | \`ARC_RUNTIME_N_GPU_LAYERS\` | Higher layer count uses more VRAM and can improve token generation speed when the GPU is the faster path. Too high can cause allocation failures. \`auto\` estimates from free VRAM. |
-| Use less GPU memory for KV | \`ARC_RUNTIME_KV_CACHE_TYPE_K\`, \`ARC_RUNTIME_KV_CACHE_TYPE_V\` | \`q8_0\` or \`q4_0\` can reduce KV-cache memory versus \`f16\`; backend support, speed and numerical fidelity may differ. |
-| Increase available context | \`ARC_RUNTIME_N_CTX\` | Larger context allows more prompt/history tokens, but increases KV-cache memory and may reduce the room available for model weights or other work. |
-| Speed up prompt ingestion | \`ARC_RUNTIME_N_BATCH\` | Larger batches can improve prompt-processing throughput, at the cost of higher memory use. This primarily affects prompt evaluation, not the model's output-token budget. |
-| Reduce CPU contention | \`ARC_RUNTIME_N_THREADS\` | \`0\` delegates thread selection to llama.cpp. More threads are not always faster; oversubscription can hurt responsiveness. |
-| Enable optimized attention | \`ARC_RUNTIME_FLASH_ATTN\` | On supported builds, Flash Attention can improve long-context processing and memory use. The Runtime logs a warning and falls back when unsupported. |
-| Reduce response length | \`ARC_RUNTIME_MAX_OUTPUT_TOKENS\` | Lowers the default generation ceiling. Smaller limits bound long responses; they do not increase model compute speed per token. |
-| Keep tool output bounded | \`ARC_RUNTIME_MAX_TOOL_CALL_TOKENS\` | A separate generation ceiling for tool-enabled requests. Too small can truncate code or structured tool calls. |
-| Avoid duplicate model weights | \`ARC_RUNTIME_EMBEDDING_MODEL_PATH\` | Configure a dedicated embedding GGUF instead of enabling a second copy of the chat model. Embeddings load lazily. |
+| Fit more model weights on GPU | `ARC_RUNTIME_N_GPU_LAYERS` | Higher layer count uses more VRAM and can improve token generation speed when the GPU is the faster path. Too high can cause allocation failures. `auto` estimates from free VRAM. |
+| Use less GPU memory for KV | `ARC_RUNTIME_KV_CACHE_TYPE_K`, `ARC_RUNTIME_KV_CACHE_TYPE_V` | `q8_0` or `q4_0` can reduce KV-cache memory versus `f16`; backend support, speed and numerical fidelity may differ. |
+| Increase available context | `ARC_RUNTIME_N_CTX` | Larger context allows more prompt/history tokens, but increases KV-cache memory and may reduce the room available for model weights or other work. |
+| Speed up prompt ingestion | `ARC_RUNTIME_N_BATCH` | Larger batches can improve prompt-processing throughput, at the cost of higher memory use. This primarily affects prompt evaluation, not the model's output-token budget. |
+| Reduce CPU contention | `ARC_RUNTIME_N_THREADS` | `0` delegates thread selection to llama.cpp. More threads are not always faster; oversubscription can hurt responsiveness. |
+| Enable optimized attention | `ARC_RUNTIME_FLASH_ATTN` | On supported builds, Flash Attention can improve long-context processing and memory use. The Runtime logs a warning and falls back when unsupported. |
+| Reduce response length | `ARC_RUNTIME_MAX_OUTPUT_TOKENS` | Lowers the default generation ceiling. Smaller limits bound long responses; they do not increase model compute speed per token. |
+| Keep tool output bounded | `ARC_RUNTIME_MAX_TOOL_CALL_TOKENS` | A separate generation ceiling for tool-enabled requests. Too small can truncate code or structured tool calls. |
+| Avoid duplicate model weights | `ARC_RUNTIME_EMBEDDING_MODEL_PATH` | Configure a dedicated embedding GGUF instead of enabling a second copy of the chat model. Embeddings load lazily. |
 
 ### Context budget rules
 
-- \`ARC_RUNTIME_N_CTX\` is the model context window, not the maximum response length.
+- `ARC_RUNTIME_N_CTX` is the model context window, not the maximum response length.
 - Output tokens, tool-call tokens, reasoning allowance and the safety margin all need room inside the context budget.
-- Runtime validates that \`ARC_RUNTIME_MAX_TOOL_CALL_TOKENS\` plus \`ARC_RUNTIME_CONTEXT_SAFETY_MARGIN\` is smaller than \`ARC_RUNTIME_N_CTX\`.
+- Runtime validates that `ARC_RUNTIME_MAX_TOOL_CALL_TOKENS` plus `ARC_RUNTIME_CONTEXT_SAFETY_MARGIN` is smaller than `ARC_RUNTIME_N_CTX`.
 - Reasoning budgets are prompt-fit allowances. They do not force the model to spend that many tokens.
-- Use \`POST /v1/context/inspect\` to see the rendered prompt, token count, reserved budgets and whether the request fits before generating.
+- Use `POST /v1/context/inspect` to see the rendered prompt, token count, reserved budgets and whether the request fits before generating.
 
 ### Sampling is behavior tuning, not hardware tuning
 
-Temperature, top-p, top-k, min-p and repeat penalty alter response selection and variability. Thinking-mode requests use the corresponding \`*_THINKING\` values. These settings should be tuned for answer style and repetition behavior, not as the first response to VRAM or latency problems.
+Temperature, top-p, top-k, min-p and repeat penalty alter response selection and variability. Thinking-mode requests use the corresponding `*_THINKING` values. These settings should be tuned for answer style and repetition behavior, not as the first response to VRAM or latency problems.
 
 See the complete [environment variable reference](../configuration/environment-variables/) for every default and supported value.
 
@@ -104,25 +104,25 @@ The active backend determines which modalities are native. Runtime does not infe
 
 ### Images
 
-- GGUF models that require a multimodal projector need the matching \`ARC_RUNTIME_MMPROJ_PATH\`.
-- When exactly one \`*mmproj*.gguf\` file is next to the model, \`ARC_RUNTIME_MULTIMODAL_MODE=auto\` can discover it.
-- \`ARC_RUNTIME_IMAGE_TOKEN_RESERVATION\` is a conservative budget reservation, not an exact image token count.
+- GGUF models that require a multimodal projector need the matching `ARC_RUNTIME_MMPROJ_PATH`.
+- When exactly one `*mmproj*.gguf` file is next to the model, `ARC_RUNTIME_MULTIMODAL_MODE=auto` can discover it.
+- `ARC_RUNTIME_IMAGE_TOKEN_RESERVATION` is a conservative budget reservation, not an exact image token count.
 
 ### Audio
 
-When the backend has no native audio input, Runtime can use Moonshine Voice as a CPU speech-to-text fallback. Model weights download lazily on the first audio request and are cached locally. Configure \`ARC_RUNTIME_AUDIO_LANGUAGE\` explicitly; Moonshine's language-specific model is selected from that setting or an explicit language field in the request. This is not automatic language identification.
+When the backend has no native audio input, Runtime can use Moonshine Voice as a CPU speech-to-text fallback. Model weights download lazily on the first audio request and are cached locally. Configure `ARC_RUNTIME_AUDIO_LANGUAGE` explicitly; Moonshine's language-specific model is selected from that setting or an explicit language field in the request. This is not automatic language identification.
 
 ### Video
 
-When there is no native video adapter, Runtime requires image support and FFmpeg, samples a bounded number of frames and labels them with timestamps. \`ARC_RUNTIME_VIDEO_FPS\` controls sample rate and \`ARC_RUNTIME_VIDEO_MAX_FRAMES\` caps the number of frames. This is sampled-frame analysis, not continuous video understanding.
+When there is no native video adapter, Runtime requires image support and FFmpeg, samples a bounded number of frames and labels them with timestamps. `ARC_RUNTIME_VIDEO_FPS` controls sample rate and `ARC_RUNTIME_VIDEO_MAX_FRAMES` caps the number of frames. This is sampled-frame analysis, not continuous video understanding.
 
 <Aside type="caution" title="Remote media is disabled by default">
-  Inline data URLs are supported. Remote fetching is disabled unless \`ARC_RUNTIME_ALLOW_REMOTE_MEDIA=true\`. Keep it disabled for local-only deployments unless you specifically need remote HTTPS media and trust the callers.
+  Inline data URLs are supported. Remote fetching is disabled unless `ARC_RUNTIME_ALLOW_REMOTE_MEDIA=true`. Keep it disabled for local-only deployments unless you specifically need remote HTTPS media and trust the callers.
 </Aside>
 
 ## Retained contexts and KV snapshots
 
-Retained contexts are opt-in. The caller supplies both \`X-ARC-Client-ID\` and \`X-ARC-Context-ID\`; the Runtime scopes a context to its client ID. A context lets the caller send only new user/tool messages after the initial seed.
+Retained contexts are opt-in. The caller supplies both `X-ARC-Client-ID` and `X-ARC-Context-ID`; the Runtime scopes a context to its client ID. A context lets the caller send only new user/tool messages after the initial seed.
 
 - The Runtime retains bounded prompt messages and may snapshot the active KV state to host RAM when switching clients.
 - Only one primary-model sequence is active at a time; snapshots allow inactive contexts to be restored without reloading model weights.
@@ -131,18 +131,18 @@ Retained contexts are opt-in. The caller supplies both \`X-ARC-Client-ID\` and \
 - The Client remains the source of truth for full transcript, tool results, files and summaries.
 
 <Aside type="note" title="KV cache memory is not the same as model lifetime">
-  Clearing a sequence makes its positions reusable but does not unload the model weights or promise that \`nvidia-smi\` reports less allocated VRAM. Use the per-context suspend/release endpoints for ordinary lifecycle operations; \`/v1/runtime/cache/clear\` is a global administrative action.
+  Clearing a sequence makes its positions reusable but does not unload the model weights or promise that `nvidia-smi` reports less allocated VRAM. Use the per-context suspend/release endpoints for ordinary lifecycle operations; `/v1/runtime/cache/clear` is a global administrative action.
 </Aside>
 
 ## Troubleshooting
 
 | Symptom | First checks |
 |---|---|
-| Model fails at startup | Confirm \`ARC_RUNTIME_MODEL_PATH\` exists and points to a valid GGUF file. |
-| Vision requests fail | Confirm the projector matches the model and inspect \`/v1/runtime/capabilities\`. |
-| Context overflow | Inspect the rendered prompt; review \`N_CTX\`, output/tool budgets and the request's overflow policy. |
+| Model fails at startup | Confirm `ARC_RUNTIME_MODEL_PATH` exists and points to a valid GGUF file. |
+| Vision requests fail | Confirm the projector matches the model and inspect `/v1/runtime/capabilities`. |
+| Context overflow | Inspect the rendered prompt; review `N_CTX`, output/tool budgets and the request's overflow policy. |
 | CUDA allocation failure | Reduce GPU layers, context size, batch size or projector GPU use; inspect free VRAM before restarting. |
 | Audio fallback is slow on first use | The language-specific Moonshine weights may still be downloading/loading. |
-| Service appears stale after update | Check \`GET /v1/runtime/version\` and confirm Core restarted the managed service. |
+| Service appears stale after update | Check `GET /v1/runtime/version` and confirm Core restarted the managed service. |
 
 <LinkButton href="../configuration/environment-variables/" variant="secondary" icon="right-arrow">Open all Runtime settings</LinkButton>
