@@ -57,7 +57,7 @@ const { code, caption, label = 'Mermaid diagram' } = Astro.props;
           if (!source || !output) continue;
 
           try {
-            const id = `arc-mermaid-\${++diagramNumber}`;
+            const id = 'arc-mermaid-' + (++diagramNumber);
             const rendered = await mermaid.render(id, source);
             output.innerHTML = rendered.svg;
             rendered.bindFunctions?.(output);
