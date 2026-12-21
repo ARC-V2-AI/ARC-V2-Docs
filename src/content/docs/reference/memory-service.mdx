@@ -1,0 +1,137 @@
+---
+title: ARC Memory Service
+description: Persistent identity, directives, knowledge, retrieval and the local HTTP API.
+---
+
+import { Aside, Badge, LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Badge text="SQLite-backed" variant="success" /> <Badge text="Default port 7843" variant="note" />
+
+ARC Memory is the long-term memory layer. It stores stable identity, trusted directives, scoped facts, preferences, procedures and episodic experience. It does not generate inference and does not own the Agent's conversation transcript.
+
+## What it stores
+
+| Record type | Purpose |
+|---|---|
+| Identity / persona | Stable ARC purpose, principles, traits and communication style. |
+| Directives | Trusted operating rules and first-contact instructions. |
+| Semantic knowledge | Facts, preferences and reusable procedures. |
+| Episodic experience | Events, interactions, decisions and outcomes. |
+
+Identity and trusted directives are protected from ordinary automatic extraction. Knowledge and experience can be scoped by namespace.
+
+## Retrieval
+
+- SQLite FTS5 with BM25 provides lexical search.
+- An optional embedding provider adds semantic retrieval.
+- Reciprocal Rank Fusion combines result rankings.
+- Without embeddings, persistence and lexical retrieval remain available.
+
+<Aside type="note" title="Memory is not the transcript">
+  The Client stores the full conversation and tool history. Memory stores selected long-term records. Build a bounded Memory context for each relevant turn rather than inserting the whole database into every prompt.
+</Aside>
+
+## Local service
+
+| Setting | Default |
+|---|---|
+| API | `http://127.0.0.1:7843` |
+| SQLite database | `~/arc/memory.arc.db` |
+| Namespace | `default` |
+| Host | `127.0.0.1` |
+| Inference URL for embeddings | `http://127.0.0.1:7842` |
+
+### Environment variables
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `ARC_MEMORY_HOST` | `127.0.0.1` | API bind address. |
+| `ARC_MEMORY_PORT` | `7843` | API port. |
+| `ARC_MEMORY_DB_PATH` | `~/arc/memory.arc.db` | SQLite path. |
+| `ARC_MEMORY_NAMESPACE` | `default` | Default knowledge/experience namespace. |
+| `ARC_MEMORY_API_TOKEN` | unset | Required for non-loopback bind; used as Bearer token when configured. |
+| `ARC_MEMORY_EMBEDDINGS_ENABLED` | `0` | Enable optional embedding retrieval. |
+| `ARC_MEMORY_INFERENCE_URL` | `http://127.0.0.1:7842` | Inference Runtime URL for embeddings. |
+| `ARC_MEMORY_EMBEDDING_MODEL` | `arc-runtime-embedding` | Stable embedding-space identifier. |
+| `ARC_MEMORY_LOG_LEVEL` | `info` | Uvicorn log level. |
+
+<Aside type="caution" title="Network access">
+  Memory refuses a non-loopback bind without `ARC_MEMORY_API_TOKEN`. Keep it on localhost for a personal installation. A namespace separates records; it is not authentication.
+</Aside>
+
+## API reference
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Readiness and aggregate stats |
+| GET | `/v1/memory/identity` | Stable identity and trusted directives |
+| GET | `/v1/memory/curiosity` | Configured curiosity seeds |
+| POST | `/v1/memory/context` | Assemble identity plus relevant records |
+| POST | `/v1/memory/retrieve` | Lexical or hybrid retrieval |
+| POST | `/v1/memory/ingest` | Ingest up to 100 memory drafts |
+| POST | `/v1/memory/memories` | Store a generic record |
+| POST | `/v1/memory/facts` | Store or supersede a fact |
+| POST | `/v1/memory/episodes` | Store an episode |
+| POST | `/v1/memory/preferences` | Store a preference |
+| POST | `/v1/memory/procedures` | Store a reusable procedure |
+| GET | `/v1/memory/memories` | List records in a namespace |
+| GET | `/v1/memory/memories/{memory_id}` | Read one record |
+| PATCH | `/v1/memory/memories/{memory_id}` | Update a record |
+| POST | `/v1/memory/memories/{memory_id}/archive` | Archive a record |
+| DELETE | `/v1/memory/memories/{memory_id}` | Permanently delete a record |
+| PUT | `/v1/memory/persona/{category}/{key}` | Explicitly update identity/persona |
+| PUT | `/v1/memory/directives/{scope}/{key}` | Configure trusted directives |
+| GET | `/v1/memory/stats` | Aggregate counts |
+
+## Use Memory from Python
+
+<Tabs>
+  <TabItem label="Service API">
+    ```python
+    from arc_v2_memory import MemoryServiceClient
+
+    memory = MemoryServiceClient("http://127.0.0.1:7843")
+    context = memory.build_context("What do I know about this project?")
+
+    print(context["system_message"])
+    ```
+  </TabItem>
+  <TabItem label="Local library">
+    ```python
+    from arc_v2_memory import MemoryManager
+
+    memory = MemoryManager()  # ~/arc/memory.arc.db by default
+    memory.remember_fact(
+        "ARC Runtime",
+        "default_port",
+        "7842",
+        content="The local Inference Runtime listens on port 7842.",
+        confidence=1.0,
+        importance=0.8,
+    )
+    ```
+  </TabItem>
+</Tabs>
+
+## Optional embeddings
+
+Enable the package's `embeddings` extra and set:
+
+```dotenv
+ARC_MEMORY_EMBEDDINGS_ENABLED=1
+ARC_MEMORY_INFERENCE_URL=http://127.0.0.1:7842
+ARC_MEMORY_EMBEDDING_MODEL=your-configured-embedding-model
+```
+
+The Runtime must expose a compatible embedding model or configured embedding fallback. When the embedding endpoint is unavailable, Memory remains usable with FTS5. Use a new `ARC_MEMORY_EMBEDDING_MODEL` identifier when changing embedding spaces and rebuild pending vectors.
+
+## Record lifecycle
+
+- Use `remember_fact(subject, predicate, object)` for a fact that may change over time; the new fact supersedes the earlier active value.
+- Use `archive()` to hide a record from normal retrieval while retaining it.
+- Use `forget()` to permanently delete a record.
+- Use `build_context()` to assemble a bounded context for one turn.
+
+<LinkButton href="../configuration/environment-variables/" variant="secondary" icon="right-arrow">All environment variables</LinkButton>
+
+See the [Memory repository](https://github.com/ARC-V2-AI/memory) for implementation details and examples.
