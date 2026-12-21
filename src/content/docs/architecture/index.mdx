@@ -1,0 +1,82 @@
+---
+title: Architecture
+description: How Core, Forge, Pulse, Runner, Runtime, Client and Memory fit together.
+---
+
+import { Aside, Badge, Icon } from '@astrojs/starlight/components';
+import Mermaid from '../../../components/Mermaid.astro';
+
+<Badge text="Service-oriented" variant="note" /> <Badge text="Local-first" variant="success" />
+
+ARC separates installation, supervision, model inference, agent orchestration and persistent memory. The pieces communicate through package metadata, service lifecycle contracts, HTTP APIs and local IPC.
+
+## System map
+
+<Mermaid
+  label="ARC V2 architecture and service relationships"
+  caption="Control-plane components install and supervise service processes. Applications use the Client to talk to Runtime and Memory."
+  code={\`flowchart TD
+    ARCI["ARCI installer"] --> Core["ARC Core"]
+    Registry["ARC Registry"] --> Forge["Forge · install and lock"]
+    Core --> Forge
+    Core --> Pulse["Pulse · supervision"]
+    Forge --> Env["Managed Python environment"]
+    Pulse --> Runner["Service Runner"]
+    Runner --> Runtime["Inference Runtime"]
+    Runner --> Memory["ARC Memory"]
+    Client["Inference Client / Agent"] -->|"HTTP inference"| Runtime
+    Client -->|"HTTP memory"| Memory
+    Util["ARC Util"] -.-> Core
+    Util -.-> Runtime\`}
+/>
+
+## Responsibilities
+
+| Component | Owns | Does not own |
+|---|---|---|
+| **ARCI** | Linux bootstrap and initial Core setup | Model weights or service supervision |
+| **Registry** | Service IDs, repository refs and declared metadata | Installing or running services |
+| **Forge** | Source resolution, validation, package installation and \`arc.lock\` | Runtime health monitoring |
+| **Pulse** | Startup order, readiness, health, restarts and shutdown | Service implementation logic |
+| **Service Runner** | Service context, process execution and status/result IPC | System-wide service selection |
+| **Inference Runtime** | Model loading, prompt rendering, generation and media processing | Durable Agent transcript |
+| **Inference Client** | SDK transport, Agent orchestration, tools, files and sessions | Long-term memory database |
+| **ARC Memory** | Identity, directives, scoped knowledge, experience and retrieval | Inference or conversation transcript |
+| **ARC Util** | Shared constants, errors and retry helpers | Runtime orchestration |
+
+## Three different dependency types
+
+- **Python dependencies** are resolved by uv from each package's project metadata.
+- **ARC service dependencies** use service IDs in \`[tool.arc.service].depends\`; Forge resolves them and Pulse uses them for startup ordering.
+- **System dependencies** declare OS libraries or commands. Core checks them separately; this does not mean every missing system package is automatically installed.
+
+## Where state lives
+
+| State | Owner | Persistence |
+|---|---|---|
+| Installed service versions and source commits | Forge | \`~/arc/arc.lock\` |
+| Service configuration | Core / Pulse | \`~/arc/services.arc.yaml\` |
+| Running service state | Pulse / Runner | Process lifecycle |
+| Full Agent transcript and tool results | Inference Client | Client-side session storage |
+| Current inference KV state | Runtime | Process memory; optional bounded snapshots |
+| Long-term facts, preferences and episodes | Memory | SQLite database, normally \`~/arc/memory.arc.db\` |
+
+<Aside type="note" title="Do not confuse Runtime context with conversation storage">
+  Runtime retained contexts are bounded, process-local inference accelerators. They are lost when Runtime restarts. The Client owns the durable transcript; Memory stores selected long-term records independently.
+</Aside>
+
+## Request and lifecycle boundaries
+
+1. ARCI installs Core. Core's Forge reads the Registry and installs selected services into the managed environment.
+2. Pulse starts those services in dependency order and monitors readiness and health through Runner.
+3. An application uses the Client to send requests to Runtime and, when needed, read or write Memory.
+4. The Client decides which tools may execute and stores the durable session state. Runtime validates some request structures, but it is not a shell sandbox.
+
+## Related references
+
+- <Icon name="settings" /> [Configuration](../configuration/environment-variables/)
+- [Getting started](../getting-started/)
+- [Core CLI](../reference/core-cli/)
+- [Inference Runtime](../reference/inference-runtime/)
+- [Inference Client](../reference/inference-client/)
+- [Memory Service](../reference/memory-service/)
