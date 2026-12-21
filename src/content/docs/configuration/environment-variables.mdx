@@ -7,16 +7,16 @@ import { Aside, Badge, Tabs, TabItem } from '@astrojs/starlight/components';
 
 <Badge text="Source-checked" variant="success" /> <Badge text="Three components" variant="note" />
 
-ARC reads shared settings from \`~/arc/.env\`. Core loads that file without overwriting values already exported by the operating system. The effective precedence is:
+ARC reads shared settings from `~/arc/.env`. Core loads that file without overwriting values already exported by the operating system. The effective precedence is:
 
 1. Exported OS environment.
-2. Values from \`~/arc/.env\`.
+2. Values from `~/arc/.env`.
 3. Component defaults compiled into the installed package.
 
 Services receive the ARC environment when Core starts them. Restart ARC after changing configuration.
 
 <Aside type="caution" title="Keep the local API ports unchanged">
-  The normal local endpoints are **Runtime: \`127.0.0.1:7842\`** and **Memory: \`127.0.0.1:7843\`**. Keep these defaults unless you are deliberately running multiple ARC stacks or resolving a port conflict. Changing a port also means updating every client URL that points to it. The Runtime currently binds to \`127.0.0.1\`; only its port is configurable.
+  The normal local endpoints are **Runtime: `127.0.0.1:7842`** and **Memory: `127.0.0.1:7843`**. Keep these defaults unless you are deliberately running multiple ARC stacks or resolving a port conflict. Changing a port also means updating every client URL that points to it. The Runtime currently binds to `127.0.0.1`; only its port is configurable.
 </Aside>
 
 ## Core
@@ -27,92 +27,92 @@ Core owns installation paths, service lifecycle behavior and logging. It does no
 
 | Variable | Default | Effect |
 |---|---:|---|
-| \`STRICT_ERRORS\` | \`1\` | Treat lifecycle errors strictly instead of continuing silently. |
-| \`WAIT_ON_DEPENDENCIES\` | \`1\` | Wait for required services to become ready before starting dependants. |
-| \`MAX_UNHEALTHY_SERVICE_CHECKS\` | \`3\` | Consecutive unhealthy checks before Pulse applies the service health policy. |
-| \`TERMINAL_NO_COLOR\` | \`0\` | Disable ANSI colour in terminal output when enabled. |
+| `STRICT_ERRORS` | `1` | Treat lifecycle errors strictly instead of continuing silently. |
+| `WAIT_ON_DEPENDENCIES` | `1` | Wait for required services to become ready before starting dependants. |
+| `MAX_UNHEALTHY_SERVICE_CHECKS` | `3` | Consecutive unhealthy checks before Pulse applies the service health policy. |
+| `TERMINAL_NO_COLOR` | `0` | Disable ANSI colour in terminal output when enabled. |
 
 ### Directories and files
 
 | Variable | Default | Effect |
 |---|---|---|
-| \`ARC_DIR\` | \`~/arc\` | Root for ARC state and configuration. |
-| \`SERVICE_RUNTIME_DIR\` | \`~/arc/runtime\` | Python environment used for managed services. |
-| \`SERVICE_LOCK\` | \`~/arc/arc.lock\` | Resolved service sources and commit lock. |
-| \`SERVICE_CONFIG\` | \`~/arc/services.arc.yaml\` | Service configuration consumed by Pulse. |
+| `ARC_DIR` | `~/arc` | Root for ARC state and configuration. |
+| `SERVICE_RUNTIME_DIR` | `~/arc/runtime` | Python environment used for managed services. |
+| `SERVICE_LOCK` | `~/arc/arc.lock` | Resolved service sources and commit lock. |
+| `SERVICE_CONFIG` | `~/arc/services.arc.yaml` | Service configuration consumed by Pulse. |
 
 ### Logging
 
 | Variable | Default | Effect |
 |---|---:|---|
-| \`LOG_LEVEL\` | \`INFO\` | Minimum log severity. |
-| \`LOG_FILE\` | \`~/arc/arc.log\` | Core log file path. |
-| \`LOG_CONSOLE\` | \`1\` | Also write logs to the terminal. |
-| \`LOG_JSON\` | \`0\` | Emit structured JSON logs. |
-| \`LOG_ROTATE\` | \`1\` | Rotate the log when it reaches the size limit. |
-| \`LOG_MAX_BYTES\` | \`10485760\` | Maximum size of one log file (10 MiB). |
-| \`LOG_BACKUP_COUNT\` | \`2\` | Number of rotated files to retain. |
+| `LOG_LEVEL` | `INFO` | Minimum log severity. |
+| `LOG_FILE` | `~/arc/arc.log` | Core log file path. |
+| `LOG_CONSOLE` | `1` | Also write logs to the terminal. |
+| `LOG_JSON` | `0` | Emit structured JSON logs. |
+| `LOG_ROTATE` | `1` | Rotate the log when it reaches the size limit. |
+| `LOG_MAX_BYTES` | `10485760` | Maximum size of one log file (10 MiB). |
+| `LOG_BACKUP_COUNT` | `2` | Number of rotated files to retain. |
 
 ## Inference Runtime
 
 <Badge text="NVIDIA CUDA required by current package metadata" variant="caution" />
 
-The Runtime owns model loading, tokenisation, prompt processing, generation, media handling and embeddings. Values below are read from the Runtime's \`ARC_RUNTIME_*\` constants; byte values are shown in bytes.
+The Runtime owns model loading, tokenisation, prompt processing, generation, media handling and embeddings. Values below are read from the Runtime's `ARC_RUNTIME_*` constants; byte values are shown in bytes.
 
 ### Model and hardware
 
 | Variable | Default | What it changes |
 |---|---:|---|
-| \`ARC_RUNTIME_MODEL_PATH\` | \`~/arc/models/unsloth__Qwen3.5-4B-GGUF/Qwen3.5-4B-Q4_K_M.gguf\` | Main chat model. Must point to an existing GGUF file. |
-| \`ARC_RUNTIME_FALLBACK_MODEL_PATH\` | empty | Optional GGUF used when loading the primary model fails. |
-| \`ARC_RUNTIME_PORT\` | \`7842\` | Local HTTP API port. The service binds to loopback. |
-| \`ARC_RUNTIME_N_GPU_LAYERS\` | \`auto\` | Number of model layers placed on the GPU. An integer fixes the layer count; \`auto\` estimates from free VRAM. |
-| \`ARC_RUNTIME_N_CTX\` | \`8192\` | Main model context window in tokens. Larger windows need more KV-cache memory. |
-| \`ARC_RUNTIME_N_BATCH\` | \`256\` | Prompt-processing batch size. Larger batches can improve prompt ingestion throughput but use more memory. |
-| \`ARC_RUNTIME_N_THREADS\` | \`0\` | CPU thread count. Zero lets llama.cpp choose. |
-| \`ARC_RUNTIME_FLASH_ATTN\` | \`true\` | Enables Flash Attention when the installed backend supports it. |
-| \`ARC_RUNTIME_KV_CACHE_TYPE_K\` | \`f16\` | Key-cache format: \`f16\`, \`q8_0\` or \`q4_0\`, subject to backend support. |
-| \`ARC_RUNTIME_KV_CACHE_TYPE_V\` | \`f16\` | Value-cache format: \`f16\`, \`q8_0\` or \`q4_0\`, subject to backend support. |
-| \`ARC_RUNTIME_MMPROJ_PATH\` | empty | Matching multimodal projector for the primary model. |
-| \`ARC_RUNTIME_FALLBACK_MMPROJ_PATH\` | empty | Projector paired with the fallback model. |
-| \`ARC_RUNTIME_MULTIMODAL_MODE\` | \`auto\` | \`auto\`, \`required\` or \`off\`: automatic adapters/fallback, require native handler, or disable native modalities. |
-| \`ARC_RUNTIME_MMPROJ_USE_GPU\` | \`true\` | Allow the multimodal projector to use GPU processing. |
-| \`ARC_RUNTIME_GEN_TIMEOUT_S\` | \`300\` | Generation operation timeout in seconds. |
-| \`ARC_RUNTIME_DEBUG\` | \`true\` | Runtime/parser debug tracing. Disable during normal operation unless debugging. |
-| \`ARC_RUNTIME_VERBOSE\` | \`false\` | Verbose llama.cpp logging. |
+| `ARC_RUNTIME_MODEL_PATH` | `~/arc/models/unsloth__Qwen3.5-4B-GGUF/Qwen3.5-4B-Q4_K_M.gguf` | Main chat model. Must point to an existing GGUF file. |
+| `ARC_RUNTIME_FALLBACK_MODEL_PATH` | empty | Optional GGUF used when loading the primary model fails. |
+| `ARC_RUNTIME_PORT` | `7842` | Local HTTP API port. The service binds to loopback. |
+| `ARC_RUNTIME_N_GPU_LAYERS` | `auto` | Number of model layers placed on the GPU. An integer fixes the layer count; `auto` estimates from free VRAM. |
+| `ARC_RUNTIME_N_CTX` | `8192` | Main model context window in tokens. Larger windows need more KV-cache memory. |
+| `ARC_RUNTIME_N_BATCH` | `256` | Prompt-processing batch size. Larger batches can improve prompt ingestion throughput but use more memory. |
+| `ARC_RUNTIME_N_THREADS` | `0` | CPU thread count. Zero lets llama.cpp choose. |
+| `ARC_RUNTIME_FLASH_ATTN` | `true` | Enables Flash Attention when the installed backend supports it. |
+| `ARC_RUNTIME_KV_CACHE_TYPE_K` | `f16` | Key-cache format: `f16`, `q8_0` or `q4_0`, subject to backend support. |
+| `ARC_RUNTIME_KV_CACHE_TYPE_V` | `f16` | Value-cache format: `f16`, `q8_0` or `q4_0`, subject to backend support. |
+| `ARC_RUNTIME_MMPROJ_PATH` | empty | Matching multimodal projector for the primary model. |
+| `ARC_RUNTIME_FALLBACK_MMPROJ_PATH` | empty | Projector paired with the fallback model. |
+| `ARC_RUNTIME_MULTIMODAL_MODE` | `auto` | `auto`, `required` or `off`: automatic adapters/fallback, require native handler, or disable native modalities. |
+| `ARC_RUNTIME_MMPROJ_USE_GPU` | `true` | Allow the multimodal projector to use GPU processing. |
+| `ARC_RUNTIME_GEN_TIMEOUT_S` | `300` | Generation operation timeout in seconds. |
+| `ARC_RUNTIME_DEBUG` | `true` | Runtime/parser debug tracing. Disable during normal operation unless debugging. |
+| `ARC_RUNTIME_VERBOSE` | `false` | Verbose llama.cpp logging. |
 
 ### Context and output budgets
 
 | Variable | Default | What it changes |
 |---|---:|---|
-| \`ARC_RUNTIME_MAX_OUTPUT_TOKENS\` | \`3072\` | Default generation ceiling for ordinary responses. |
-| \`ARC_RUNTIME_MAX_TOOL_CALL_TOKENS\` | \`4096\` | Separate generation ceiling for tool-enabled requests. |
-| \`ARC_RUNTIME_CONTEXT_SAFETY_MARGIN\` | \`16\` | Tokens held back from the usable context budget. |
-| \`ARC_RUNTIME_REASONING_BUDGET_LOW\` | \`256\` | Extra prompt-fit allowance for low reasoning effort. |
-| \`ARC_RUNTIME_REASONING_BUDGET_MEDIUM\` | \`768\` | Extra prompt-fit allowance for medium reasoning effort. |
-| \`ARC_RUNTIME_REASONING_BUDGET_HIGH\` | \`1536\` | Extra prompt-fit allowance for high reasoning effort. |
-| \`ARC_RUNTIME_CONTEXT_SNAPSHOT_MAX_BYTES\` | \`2147483648\` | Total host-RAM budget for retained-context snapshots (2 GiB). |
-| \`ARC_RUNTIME_CONTEXT_IDLE_TTL_S\` | \`3600\` | Idle context expiry in seconds; minimum 60. |
-| \`ARC_RUNTIME_CONTEXT_MESSAGES_MAX_BYTES\` | \`16777216\` | Maximum retained message representation per context (16 MiB; minimum 1 KiB). |
+| `ARC_RUNTIME_MAX_OUTPUT_TOKENS` | `3072` | Default generation ceiling for ordinary responses. |
+| `ARC_RUNTIME_MAX_TOOL_CALL_TOKENS` | `4096` | Separate generation ceiling for tool-enabled requests. |
+| `ARC_RUNTIME_CONTEXT_SAFETY_MARGIN` | `16` | Tokens held back from the usable context budget. |
+| `ARC_RUNTIME_REASONING_BUDGET_LOW` | `256` | Extra prompt-fit allowance for low reasoning effort. |
+| `ARC_RUNTIME_REASONING_BUDGET_MEDIUM` | `768` | Extra prompt-fit allowance for medium reasoning effort. |
+| `ARC_RUNTIME_REASONING_BUDGET_HIGH` | `1536` | Extra prompt-fit allowance for high reasoning effort. |
+| `ARC_RUNTIME_CONTEXT_SNAPSHOT_MAX_BYTES` | `2147483648` | Total host-RAM budget for retained-context snapshots (2 GiB). |
+| `ARC_RUNTIME_CONTEXT_IDLE_TTL_S` | `3600` | Idle context expiry in seconds; minimum 60. |
+| `ARC_RUNTIME_CONTEXT_MESSAGES_MAX_BYTES` | `16777216` | Maximum retained message representation per context (16 MiB; minimum 1 KiB). |
 
-Tool-call budget plus safety margin must remain smaller than the configured context window. Reasoning budgets are allowances used during prompt-fit checks, not a promise that the model will generate that many reasoning tokens. A value of \`0\` disables the extra allowance for that effort level.
+Tool-call budget plus safety margin must remain smaller than the configured context window. Reasoning budgets are allowances used during prompt-fit checks, not a promise that the model will generate that many reasoning tokens. A value of `0` disables the extra allowance for that effort level.
 
 ### Tool protocol and sampling
 
 | Variable | Default | What it changes |
 |---|---:|---|
-| \`ARC_RUNTIME_TOOL_PROTOCOL\` | \`auto\` | Tool-call protocol detection/selection. |
-| \`ARC_RUNTIME_GRAMMAR_CONSTRAINED_TOOLS\` | \`false\` | Constrain supported native tool-call output to the request's tool schema. This improves format reliability; it does not replace client-side validation. |
-| \`ARC_RUNTIME_STOP_SEQUENCES\` | empty | Comma-separated stop strings. |
-| \`ARC_RUNTIME_SAMPLING_TEMPERATURE\` | \`0.7\` | Randomness for ordinary generation. Higher values are more variable. |
-| \`ARC_RUNTIME_SAMPLING_TOP_P\` | \`0.8\` | Nucleus sampling for ordinary generation. Lower values narrow candidate selection. |
-| \`ARC_RUNTIME_SAMPLING_TOP_K\` | \`20\` | Top-k candidate limit for ordinary generation. |
-| \`ARC_RUNTIME_SAMPLING_MIN_P\` | \`0.0\` | Minimum probability threshold for ordinary generation. |
-| \`ARC_RUNTIME_SAMPLING_REPEAT_PENALTY\` | \`1.0\` | Repetition penalty; \`1.0\` disables it. |
-| \`ARC_RUNTIME_SAMPLING_TEMPERATURE_THINKING\` | \`0.6\` | Temperature while reasoning is enabled. |
-| \`ARC_RUNTIME_SAMPLING_TOP_P_THINKING\` | \`0.95\` | Top-p while reasoning is enabled. |
-| \`ARC_RUNTIME_SAMPLING_TOP_K_THINKING\` | \`20\` | Top-k while reasoning is enabled. |
-| \`ARC_RUNTIME_SAMPLING_MIN_P_THINKING\` | \`0.0\` | Min-p while reasoning is enabled. |
+| `ARC_RUNTIME_TOOL_PROTOCOL` | `auto` | Tool-call protocol detection/selection. |
+| `ARC_RUNTIME_GRAMMAR_CONSTRAINED_TOOLS` | `false` | Constrain supported native tool-call output to the request's tool schema. This improves format reliability; it does not replace client-side validation. |
+| `ARC_RUNTIME_STOP_SEQUENCES` | empty | Comma-separated stop strings. |
+| `ARC_RUNTIME_SAMPLING_TEMPERATURE` | `0.7` | Randomness for ordinary generation. Higher values are more variable. |
+| `ARC_RUNTIME_SAMPLING_TOP_P` | `0.8` | Nucleus sampling for ordinary generation. Lower values narrow candidate selection. |
+| `ARC_RUNTIME_SAMPLING_TOP_K` | `20` | Top-k candidate limit for ordinary generation. |
+| `ARC_RUNTIME_SAMPLING_MIN_P` | `0.0` | Minimum probability threshold for ordinary generation. |
+| `ARC_RUNTIME_SAMPLING_REPEAT_PENALTY` | `1.0` | Repetition penalty; `1.0` disables it. |
+| `ARC_RUNTIME_SAMPLING_TEMPERATURE_THINKING` | `0.6` | Temperature while reasoning is enabled. |
+| `ARC_RUNTIME_SAMPLING_TOP_P_THINKING` | `0.95` | Top-p while reasoning is enabled. |
+| `ARC_RUNTIME_SAMPLING_TOP_K_THINKING` | `20` | Top-k while reasoning is enabled. |
+| `ARC_RUNTIME_SAMPLING_MIN_P_THINKING` | `0.0` | Min-p while reasoning is enabled. |
 
 Sampling changes response style and variability; it is not a substitute for context or hardware tuning. Request-level sampling values can override server defaults where the API supports them.
 
@@ -120,16 +120,16 @@ Sampling changes response style and variability; it is not a substitute for cont
 
 | Variable | Default | What it changes |
 |---|---:|---|
-| \`ARC_RUNTIME_ALLOW_REMOTE_MEDIA\` | \`false\` | Allow fetching remote HTTPS media. Keep disabled unless clients and network are trusted. |
-| \`ARC_RUNTIME_MAX_IMAGE_BYTES\` | \`20971520\` | Maximum image payload (20 MiB). |
-| \`ARC_RUNTIME_MAX_AUDIO_BYTES\` | \`104857600\` | Maximum audio payload (100 MiB). |
-| \`ARC_RUNTIME_MAX_VIDEO_BYTES\` | \`524288000\` | Maximum video payload (500 MiB). |
-| \`ARC_RUNTIME_FFMPEG_PATH\` | \`ffmpeg\` | FFmpeg executable used for decoding and video frame extraction. |
-| \`ARC_RUNTIME_VIDEO_FPS\` | \`1.0\` | Fallback frame sampling rate; accepted range 0.1–2.0. |
-| \`ARC_RUNTIME_VIDEO_MAX_FRAMES\` | \`8\` | Maximum extracted frames per video; accepted range 1–32. |
-| \`ARC_RUNTIME_IMAGE_TOKEN_RESERVATION\` | \`1024\` | Conservative prompt-budget reservation per image. |
-| \`ARC_RUNTIME_AUDIO_TOKEN_RESERVATION\` | \`2048\` | Conservative prompt-budget reservation per audio part. |
-| \`ARC_RUNTIME_VIDEO_TOKEN_RESERVATION\` | \`4096\` | Conservative prompt-budget reservation per video part. |
+| `ARC_RUNTIME_ALLOW_REMOTE_MEDIA` | `false` | Allow fetching remote HTTPS media. Keep disabled unless clients and network are trusted. |
+| `ARC_RUNTIME_MAX_IMAGE_BYTES` | `20971520` | Maximum image payload (20 MiB). |
+| `ARC_RUNTIME_MAX_AUDIO_BYTES` | `104857600` | Maximum audio payload (100 MiB). |
+| `ARC_RUNTIME_MAX_VIDEO_BYTES` | `524288000` | Maximum video payload (500 MiB). |
+| `ARC_RUNTIME_FFMPEG_PATH` | `ffmpeg` | FFmpeg executable used for decoding and video frame extraction. |
+| `ARC_RUNTIME_VIDEO_FPS` | `1.0` | Fallback frame sampling rate; accepted range 0.1–2.0. |
+| `ARC_RUNTIME_VIDEO_MAX_FRAMES` | `8` | Maximum extracted frames per video; accepted range 1–32. |
+| `ARC_RUNTIME_IMAGE_TOKEN_RESERVATION` | `1024` | Conservative prompt-budget reservation per image. |
+| `ARC_RUNTIME_AUDIO_TOKEN_RESERVATION` | `2048` | Conservative prompt-budget reservation per audio part. |
+| `ARC_RUNTIME_VIDEO_TOKEN_RESERVATION` | `4096` | Conservative prompt-budget reservation per video part. |
 
 Token reservations are conservative budget estimates, not exact counts. Actual media consumption depends on the active model/backend. Remote fetching is HTTPS-only and guarded, but inline uploads or controlled local assets remain the safer default.
 
@@ -137,13 +137,13 @@ Token reservations are conservative budget estimates, not exact counts. Actual m
 
 | Variable | Default | What it changes |
 |---|---:|---|
-| \`ARC_RUNTIME_AUDIO_LANGUAGE\` | \`en\` | Default Moonshine language. Use a specific code such as \`de\`; \`auto\` is not valid. |
-| \`ARC_RUNTIME_AUDIO_LANGUAGES\` | empty | Additional allowed language codes, comma-separated. The default language is always included. |
-| \`ARC_RUNTIME_AUDIO_MODEL_ARCH\` | \`tiny-streaming\` | Moonshine STT model architecture for the automatic fallback. |
-| \`ARC_RUNTIME_AUDIO_MODEL_CACHE_PATH\` | \`~/.cache/arc/moonshine\` | Directory for lazily downloaded model assets. |
-| \`ARC_RUNTIME_AUDIO_AUTO_DOWNLOAD\` | \`true\` | Download the requested speech model on first use. |
-| \`ARC_RUNTIME_MOONSHINE_MODEL_PATH\` | empty | Optional pre-downloaded model directory for the default language. |
-| \`ARC_RUNTIME_MOONSHINE_MODEL_ARCH\` | \`tiny-streaming\` | Architecture of the manually supplied legacy model. |
+| `ARC_RUNTIME_AUDIO_LANGUAGE` | `en` | Default Moonshine language. Use a specific code such as `de`; `auto` is not valid. |
+| `ARC_RUNTIME_AUDIO_LANGUAGES` | empty | Additional allowed language codes, comma-separated. The default language is always included. |
+| `ARC_RUNTIME_AUDIO_MODEL_ARCH` | `tiny-streaming` | Moonshine STT model architecture for the automatic fallback. |
+| `ARC_RUNTIME_AUDIO_MODEL_CACHE_PATH` | `~/.cache/arc/moonshine` | Directory for lazily downloaded model assets. |
+| `ARC_RUNTIME_AUDIO_AUTO_DOWNLOAD` | `true` | Download the requested speech model on first use. |
+| `ARC_RUNTIME_MOONSHINE_MODEL_PATH` | empty | Optional pre-downloaded model directory for the default language. |
+| `ARC_RUNTIME_MOONSHINE_MODEL_ARCH` | `tiny-streaming` | Architecture of the manually supplied legacy model. |
  
 The fallback runs on CPU. Language selection is explicit, not automatic language identification. Changing the model architecture can affect accuracy, latency and local disk use; the model is loaded lazily, so the first request can take longer.
 
@@ -151,14 +151,14 @@ The fallback runs on CPU. Language selection is explicit, not automatic language
 
 | Variable | Default | What it changes |
 |---|---:|---|
-| \`ARC_RUNTIME_EMBEDDING_MODEL_PATH\` | empty | Dedicated embedding GGUF. When empty, the dedicated model is disabled. |
-| \`ARC_RUNTIME_EMBEDDING_POOLING\` | \`last\` | Pooling: \`unspecified\`, \`mean\`, \`cls\` or \`last\`. Qwen3 embedding models require \`last\`. |
-| \`ARC_RUNTIME_EMBEDDING_N_CTX\` | \`8192\` | Context window for the embedding model. |
-| \`ARC_RUNTIME_EMBEDDING_N_BATCH\` | \`2048\` | Embedding prompt batch size; larger batches use more memory. |
-| \`ARC_RUNTIME_EMBEDDING_N_GPU_LAYERS\` | \`auto\` | Embedding model GPU offload. Auto uses a conservative share of currently free VRAM. |
-| \`ARC_RUNTIME_EMBEDDING_FORMAT\` | \`qwen3\` | Input formatting: \`qwen3\` or \`plain\`. |
-| \`ARC_RUNTIME_EMBEDDING_NORMALIZE\` | \`true\` | L2-normalize returned vectors. |
-| \`ARC_RUNTIME_EMBEDDING_FALLBACK_TO_CHAT\` | \`false\` | Explicitly allow a second copy of the chat model for embeddings. This can consume substantial VRAM. |
+| `ARC_RUNTIME_EMBEDDING_MODEL_PATH` | empty | Dedicated embedding GGUF. When empty, the dedicated model is disabled. |
+| `ARC_RUNTIME_EMBEDDING_POOLING` | `last` | Pooling: `unspecified`, `mean`, `cls` or `last`. Qwen3 embedding models require `last`. |
+| `ARC_RUNTIME_EMBEDDING_N_CTX` | `8192` | Context window for the embedding model. |
+| `ARC_RUNTIME_EMBEDDING_N_BATCH` | `2048` | Embedding prompt batch size; larger batches use more memory. |
+| `ARC_RUNTIME_EMBEDDING_N_GPU_LAYERS` | `auto` | Embedding model GPU offload. Auto uses a conservative share of currently free VRAM. |
+| `ARC_RUNTIME_EMBEDDING_FORMAT` | `qwen3` | Input formatting: `qwen3` or `plain`. |
+| `ARC_RUNTIME_EMBEDDING_NORMALIZE` | `true` | L2-normalize returned vectors. |
+| `ARC_RUNTIME_EMBEDDING_FALLBACK_TO_CHAT` | `false` | Explicitly allow a second copy of the chat model for embeddings. This can consume substantial VRAM. |
 
 A dedicated embedding model is preferred. The chat-model fallback is disabled by default to avoid silently loading a second large model.
 
@@ -168,27 +168,27 @@ Memory owns its SQLite database, HTTP bind address, namespace and optional embed
 
 | Variable | Default | Effect |
 |---|---:|---|
-| \`ARC_MEMORY_HOST\` | \`127.0.0.1\` | HTTP bind address. Non-loopback binding requires an API token. |
-| \`ARC_MEMORY_PORT\` | \`7843\` | Local HTTP API port. |
-| \`ARC_MEMORY_DB_PATH\` | \`~/arc/memory.arc.db\` | SQLite database location. |
-| \`ARC_MEMORY_NAMESPACE\` | \`default\` | Default namespace for knowledge and experience. A namespace is not an authentication boundary. |
-| \`ARC_MEMORY_API_TOKEN\` | unset | Bearer token; required when binding beyond loopback. |
-| \`ARC_MEMORY_EMBEDDINGS_ENABLED\` | \`0\` | Enable optional embedding-based retrieval. |
-| \`ARC_MEMORY_INFERENCE_URL\` | \`http://127.0.0.1:7842\` | Inference Runtime base URL used by the embedding provider. |
-| \`ARC_MEMORY_EMBEDDING_MODEL\` | \`arc-runtime-embedding\` | Stable identifier for the embedding space. |
-| \`ARC_MEMORY_LOG_LEVEL\` | \`info\` | Uvicorn log verbosity. |
+| `ARC_MEMORY_HOST` | `127.0.0.1` | HTTP bind address. Non-loopback binding requires an API token. |
+| `ARC_MEMORY_PORT` | `7843` | Local HTTP API port. |
+| `ARC_MEMORY_DB_PATH` | `~/arc/memory.arc.db` | SQLite database location. |
+| `ARC_MEMORY_NAMESPACE` | `default` | Default namespace for knowledge and experience. A namespace is not an authentication boundary. |
+| `ARC_MEMORY_API_TOKEN` | unset | Bearer token; required when binding beyond loopback. |
+| `ARC_MEMORY_EMBEDDINGS_ENABLED` | `0` | Enable optional embedding-based retrieval. |
+| `ARC_MEMORY_INFERENCE_URL` | `http://127.0.0.1:7842` | Inference Runtime base URL used by the embedding provider. |
+| `ARC_MEMORY_EMBEDDING_MODEL` | `arc-runtime-embedding` | Stable identifier for the embedding space. |
+| `ARC_MEMORY_LOG_LEVEL` | `info` | Uvicorn log verbosity. |
 
 <Aside type="caution" title="Memory network boundary">
-  Memory refuses a non-loopback bind unless \`ARC_MEMORY_API_TOKEN\` is set. When a token is configured, clients must send it as a Bearer token. Do not commit the token to Git.
+  Memory refuses a non-loopback bind unless `ARC_MEMORY_API_TOKEN` is set. When a token is configured, clients must send it as a Bearer token. Do not commit the token to Git.
 </Aside>
 
 ## Configuration examples
 
 <Tabs>
   <TabItem label="Shared .env">
-    Create \`~/arc/.env\`. Leave settings out when their built-in defaults are suitable.
+    Create `~/arc/.env`. Leave settings out when their built-in defaults are suitable.
 
-    \`\`\`dotenv
+    ```dotenv
     ARC_RUNTIME_MODEL_PATH=/absolute/path/to/model.gguf
     ARC_RUNTIME_N_CTX=8192
     ARC_RUNTIME_N_GPU_LAYERS=auto
@@ -204,17 +204,17 @@ Memory owns its SQLite database, HTTP bind address, namespace and optional embed
     # Keep the normal local API ports
     ARC_RUNTIME_PORT=7842
     ARC_MEMORY_PORT=7843
-    \`\`\`
+    ```
   </TabItem>
   <TabItem label="Shell override">
-    Exported values take precedence over \`~/arc/.env\`.
+    Exported values take precedence over `~/arc/.env`.
 
-    \`\`\`bash
+    ```bash
     export ARC_RUNTIME_MODEL_PATH="$HOME/models/model.gguf"
     export ARC_RUNTIME_N_CTX=8192
     export ARC_RUNTIME_N_GPU_LAYERS=auto
     arc
-    \`\`\`
+    ```
   </TabItem>
 </Tabs>
 
