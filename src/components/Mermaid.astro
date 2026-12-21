@@ -1,0 +1,95 @@
+---
+interface Props {
+  code: string;
+  caption?: string;
+  label?: string;
+}
+
+const { code, caption, label = 'Mermaid diagram' } = Astro.props;
+---
+
+<figure class="arc-mermaid" data-arc-mermaid>
+  <div class="arc-mermaid__canvas" role="group" aria-label={label}>
+    <pre class="arc-mermaid__source"><code>{code}</code></pre>
+    <div class="arc-mermaid__output" aria-live="polite"></div>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+  <p class="arc-mermaid__fallback">Diagram renderer could not be loaded. The Mermaid source is shown above.</p>
+</figure>
+
+<script is:inline type="module">
+  if (!window.__arcMermaidBooted) {
+    window.__arcMermaidBooted = true;
+
+    const moduleUrl = 'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs';
+    let mermaidPromise;
+    let diagramNumber = 0;
+
+    async function renderDiagrams() {
+      const diagrams = [...document.querySelectorAll('[data-arc-mermaid]')];
+      if (!diagrams.length) return;
+
+      try {
+        mermaidPromise ??= import(moduleUrl).then((module) => module.default);
+        const mermaid = await mermaidPromise;
+        const light = document.documentElement.dataset.theme === 'light';
+
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'strict',
+          theme: light ? 'neutral' : 'dark',
+          themeVariables: {
+            background: light ? '#f3f4ed' : '#1e201c',
+            primaryColor: light ? '#e5ecdF' : '#292e25',
+            primaryTextColor: light ? '#22251f' : '#f0f1e9',
+            primaryBorderColor: light ? '#6d8d5d' : '#9bce88',
+            lineColor: light ? '#66735d' : '#aeb8a1',
+            secondaryColor: light ? '#edf1e8' : '#242720',
+            tertiaryColor: light ? '#ffffff' : '#171815',
+            fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+          },
+          flowchart: { curve: 'linear', htmlLabels: false, useMaxWidth: true },
+        });
+
+        for (const diagram of diagrams) {
+          const source = diagram.querySelector('.arc-mermaid__source code')?.textContent?.trim();
+          const output = diagram.querySelector('.arc-mermaid__output');
+          if (!source || !output) continue;
+
+          try {
+            const id = \`arc-mermaid-\${++diagramNumber}\`;
+            const rendered = await mermaid.render(id, source);
+            output.innerHTML = rendered.svg;
+            rendered.bindFunctions?.(output);
+            diagram.classList.add('is-rendered');
+            diagram.classList.remove('has-error');
+          } catch (error) {
+            diagram.classList.add('has-error');
+            console.error('ARC docs: Mermaid diagram could not be rendered.', error);
+          }
+        }
+      } catch (error) {
+        console.error('ARC docs: Mermaid renderer could not be loaded.', error);
+        diagrams.forEach((diagram) => diagram.classList.add('has-error'));
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderDiagrams, { once: true });
+    } else {
+      void renderDiagrams();
+    }
+    document.addEventListener('astro:page-load', renderDiagrams);
+
+    const themeObserver = new MutationObserver(() => {
+      document.querySelectorAll('[data-arc-mermaid].is-rendered').forEach((diagram) => {
+        diagram.classList.remove('is-rendered');
+      });
+      void renderDiagrams();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  }
+</script>
