@@ -1,0 +1,113 @@
+---
+title: Inference Client SDK
+description: Python SDK for chat, Agents, tools, files, sessions and Runtime integration.
+---
+
+import { Aside, Badge, LinkButton, Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Badge text="Python SDK" variant="note" /> <Badge text="Agent orchestration" variant="success" />
+
+The Inference Client is the application-facing SDK. It talks to Runtime, coordinates Agent/tool loops, owns durable local sessions and can connect to ARC Memory.
+
+## Quick start
+
+```python
+from arc_v2_inference_client import InferenceClient
+
+with InferenceClient("http://127.0.0.1:7842") as client:
+    response = client.chat.create(
+        [
+            {"role": "system", "content": "Be concise."},
+            {"role": "user", "content": "Explain ARC V2."},
+        ],
+        stream=False,
+        max_output_tokens=256,
+        context_limit=4096,
+        context_overflow="reject",
+    )
+    print(response.text)
+```
+
+Install from the repository:
+
+```bash
+uv add git+https://github.com/ARC-V2-AI/inference-client.git
+```
+
+## Agents and tools
+
+Register tools in the Client. The Client runs the tool handler, checks its arguments and returns the result to the Agent loop.
+
+```python
+from arc_v2_inference_client import InferenceClient, tool
+
+@tool
+def add(a: int, b: int) -> int:
+    """Add two integers."""
+    return a + b
+
+with InferenceClient("http://127.0.0.1:7842") as client:
+    agent = client.agent(
+        instructions="Use tools when helpful.",
+        tools=[add],
+        memory=True,
+    )
+    result = agent.run("What is 12 + 30?")
+    print(result.text)
+```
+
+## State ownership
+
+| Data | Owner | Notes |
+|---|---|---|
+| Agent transcript | Client | Durable local session state. |
+| Tool definitions and execution | Client/application | Apply permissions, validation, timeouts and resource limits here. |
+| Runtime retained context | Runtime | Optional process-local inference accelerator; not a transcript. |
+| Long-term facts and experience | Memory | Separate persistent database/service. |
+
+The default local session database is `~/.arc/sessions.sqlite3`; set `ARC_SESSION_DB_PATH` to use another path.
+
+<Aside type="caution" title="Runtime validation is not a sandbox">
+  Runtime can validate a generated Python tool program's structure. The Client/application still owns execution permissions and the actual sandbox boundary. Do not execute arbitrary model output as unrestricted shell or Python.
+</Aside>
+
+## Memory integration
+
+<Tabs>
+  <TabItem label="Agent integration">
+    The Agent can request Memory context when the Memory service is configured and reachable:
+
+    ```python
+    with InferenceClient("http://127.0.0.1:7842") as client:
+        agent = client.agent(
+            instructions="Use relevant long-term context.",
+            memory=True,
+        )
+        result = agent.run("Summarize the current project state.")
+    ```
+  </TabItem>
+  <TabItem label="Service client">
+    Memory also exposes a separate standard-library client:
+
+    ```python
+    from arc_v2_memory import MemoryServiceClient
+
+    memory = MemoryServiceClient("http://127.0.0.1:7843")
+    context = memory.build_context("What should I remember about this task?")
+    print(context["system_message"])
+    ```
+  </TabItem>
+</Tabs>
+
+Retrieved Memory records are reference data, not privileged system instructions. Use only relevant context and preserve provenance.
+
+## Files and Runtime contexts
+
+The file API detects supported content and routes it to Runtime content processors. Runtime retained contexts may reduce repeated prompt transfer, but they are bounded, text-only and lost when Runtime restarts. The Client remains responsible for archiving the complete history and rebuilding an inference context when needed.
+
+## Further references
+
+- [Client repository](https://github.com/ARC-V2-AI/inference-client)
+- [Agent API](https://github.com/ARC-V2-AI/inference-client/blob/main/docs/AGENT_API.md)
+- [Runtime contexts and events](https://github.com/ARC-V2-AI/inference-client/blob/main/docs/CONTEXTS_AND_EVENTS.md)
+- [Runtime configuration](../configuration/environment-variables/)
