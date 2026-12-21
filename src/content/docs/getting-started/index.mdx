@@ -22,11 +22,11 @@ Have Git and [uv](https://docs.astral.sh/uv/) available. The installer can offer
 <Steps>
   1. Download the installer and inspect it before execution.
 
-     \`\`\`bash
+     ```bash
      curl -fsSLo install.sh https://raw.githubusercontent.com/ARC-V2-AI/installer/main/install.sh
      less install.sh
      bash install.sh
-     \`\`\`
+     ```
 
   2. Choose the installation mode.
 
@@ -34,36 +34,36 @@ Have Git and [uv](https://docs.astral.sh/uv/) available. The installer can offer
 
   3. Discover and install services from the Registry.
 
-     \`\`\`bash
+     ```bash
      arc list --native
      arc install inference-runtime
      arc install memory
-     \`\`\`
+     ```
 
-     The Registry is the catalog; Forge validates service metadata, resolves declared ARC-service dependencies and records resolved commits in \`~/arc/arc.lock\`.
+     The Registry is the catalog; Forge validates service metadata, resolves declared ARC-service dependencies and records resolved commits in `~/arc/arc.lock`.
 
   4. Configure the Runtime model and start Core.
 
-     \`\`\`bash
+     ```bash
      nano ~/arc/.env
      arc --autofix
      arc status
-     \`\`\`
+     ```
 </Steps>
 
 ## Minimal model configuration
 
 Set the model path to a real GGUF file. The values below keep the normal API port and let Runtime choose its initial GPU layer count.
 
-\`\`\`dotenv
+```dotenv
 ARC_RUNTIME_MODEL_PATH=/absolute/path/to/model.gguf
 ARC_RUNTIME_N_CTX=8192
 ARC_RUNTIME_N_GPU_LAYERS=auto
 ARC_RUNTIME_N_BATCH=256
 ARC_RUNTIME_PORT=7842
-\`\`\`
+```
 
-Add \`ARC_RUNTIME_MMPROJ_PATH\` only when the selected vision model requires a matching projector.
+Add `ARC_RUNTIME_MMPROJ_PATH` only when the selected vision model requires a matching projector.
 
 <FileTree>
   - ~/arc/
@@ -81,11 +81,11 @@ Add \`ARC_RUNTIME_MMPROJ_PATH\` only when the selected vision model requires a m
 
 | Service | Address |
 |---|---|
-| Inference Runtime | \`http://127.0.0.1:7842/v1/\` |
-| ARC Memory | \`http://127.0.0.1:7843\` |
+| Inference Runtime | `http://127.0.0.1:7842/v1/` |
+| ARC Memory | `http://127.0.0.1:7843` |
 
 <Aside type="caution" title="Leave ports at their defaults">
-  Keep Runtime on \`7842\` and Memory on \`7843\` unless you have a concrete reason to change them. Memory's embedding URL defaults to Runtime on \`7842\`; clients and scripts may also use these addresses.
+  Keep Runtime on `7842` and Memory on `7843` unless you have a concrete reason to change them. Memory's embedding URL defaults to Runtime on `7842`; clients and scripts may also use these addresses.
 </Aside>
 
 ## Next steps
