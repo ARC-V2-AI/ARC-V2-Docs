@@ -96,7 +96,7 @@ The settings below change different parts of inference. Start with one change at
 
 Temperature, top-p, top-k, min-p and repeat penalty alter response selection and variability. Thinking-mode requests use the corresponding `*_THINKING` values. These settings should be tuned for answer style and repetition behavior, not as the first response to VRAM or latency problems.
 
-See the complete [environment variable reference](../configuration/environment-variables/) for every default and supported value.
+See the complete [environment variable reference](../../configuration/environment-variables/) for every default and supported value.
 
 ## Multimodal inputs
 
@@ -145,4 +145,4 @@ Retained contexts are opt-in. The caller supplies both `X-ARC-Client-ID` and `X-
 | Audio fallback is slow on first use | The language-specific Moonshine weights may still be downloading/loading. |
 | Service appears stale after update | Check `GET /v1/runtime/version` and confirm Core restarted the managed service. |
 
-<LinkButton href="../configuration/environment-variables/" variant="secondary" icon="right-arrow">Open all Runtime settings</LinkButton>
+<LinkButton href="../../configuration/environment-variables/" variant="secondary" icon="right-arrow">Open all Runtime settings</LinkButton>
