@@ -23,10 +23,10 @@ SQLite FTS5/BM25 supports lexical retrieval; optional embeddings add semantic ra
 | POST | `/v1/memory/preferences` | Store preference |
 | POST | `/v1/memory/procedures` | Store procedure |
 | GET | `/v1/memory/memories` | List records |
-| GET | `/v1/memory/memories/{id}` | Read record |
-| PATCH | `/v1/memory/memories/{id}` | Update record |
-| POST | `/v1/memory/memories/{id}/archive` | Archive |
-| DELETE | `/v1/memory/memories/{id}` | Permanently forget |
+| GET | `/v1/memory/memories/{memory_id}` | Read record |
+| PATCH | `/v1/memory/memories/{memory_id}` | Update record |
+| POST | `/v1/memory/memories/{memory_id}/archive` | Archive |
+| DELETE | `/v1/memory/memories/{memory_id}` | Permanently forget |
 | PUT | `/v1/memory/persona/{category}/{key}` | Configure persona |
 | PUT | `/v1/memory/directives/{scope}/{key}` | Configure directive |
 | GET | `/v1/memory/stats` | Stats |
