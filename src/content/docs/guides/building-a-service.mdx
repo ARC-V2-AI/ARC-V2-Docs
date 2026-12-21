@@ -1,0 +1,131 @@
+---
+title: Building an ARC Service
+description: Package a service with Runner metadata, readiness checks and Registry registration.
+---
+
+import { Aside, Badge, FileTree, Steps } from '@astrojs/starlight/components';
+
+<Badge text="Developer guide" variant="note" /> <Badge text="Python 3.11+" variant="note" />
+
+An ARC service is a Python package that Forge installs, Pulse supervises and Service Runner executes. Keep package dependencies, ARC-service dependencies and OS dependencies separate.
+
+## Minimal project layout
+
+<FileTree>
+  - my-arc-service/
+    - pyproject.toml
+    - src/
+      - my_arc_service/
+        - __init__.py
+        - service.py
+    - tests/
+      - test_service.py
+</FileTree>
+
+## 1. Declare the service
+
+Add the ARC metadata to `pyproject.toml`. The distribution name and service ID are different identifiers.
+
+```toml
+[project]
+name = "my-arc-service"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["arc-v2-service-runner"]
+
+[tool.uv.sources]
+arc-v2-service-runner = { git = "https://github.com/ARC-V2-AI/service-runner.git" }
+
+[tool.arc.service]
+id = "my-service"
+module = "my_arc_service.service"
+name = "My ARC Service"
+description = "Example capability"
+restart = "on-failure"
+health = "restart"
+depends = []
+system_dependencies = []
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable ARC service ID used by Forge and Registry. |
+| `module` | Python module containing the service entry point. |
+| `depends` | Other ARC service IDs, not Python package names. |
+| `system_dependencies` | OS libraries or commands checked by Core. |
+| `restart` / `health` | Pulse restart and unhealthy-service policy. |
+
+## 2. Implement the Runner contract
+
+<Steps>
+  1. Subclass `Service` and initialize the name/version.
+  2. Implement `run()` as the service's main async task.
+  3. Report `ready()` only when the service can accept work.
+  4. Implement a lightweight `healthy()` check and a cooperative `stop()`.
+</Steps>
+
+```python
+import asyncio
+from arc_service import Service
+
+class MyService(Service):
+    def __init__(self) -> None:
+        super().__init__(name="My ARC Service", version="0.1.0")
+        self._stop = asyncio.Event()
+        self._ready = False
+
+    async def run(self) -> None:
+        assert self.ctx is not None
+        self.ctx.logger.info("Starting %s", self.ctx.service_name)
+        self._ready = True
+        try:
+            while not self._stop.is_set():
+                await asyncio.sleep(1)
+        finally:
+            self.ctx.logger.info("Stopped")
+
+    async def ready(self) -> tuple[bool, str | None]:
+        return (True, None) if self._ready else (False, "initializing")
+
+    async def healthy(self) -> tuple[bool, str | None]:
+        return True, None
+
+    async def stop(self) -> None:
+        self._stop.set()
+```
+
+Runner provides the process entry point and service context. Use `ctx.env` for service configuration and `ctx.logger` for structured logging. Health checks should not perform long-running work.
+
+## 3. Test, build and register
+
+```bash
+uv sync
+uv run pytest
+uv build
+```
+
+Add the service to [ARC Registry](https://github.com/ARC-V2-AI/registry). The Registry entry must use the same service ID and mirror the source repository's `[tool.arc.service]` metadata. Forge rejects mismatched IDs or metadata.
+
+<Aside type="tip" title="Prefer immutable release refs">
+  Use a published release tag in the Registry for stable deployments. Forge records the resolved source commit in `~/arc/arc.lock`, so the installed revision can be audited.
+</Aside>
+
+## 4. Install and inspect locally
+
+```bash
+arc list --native
+arc install my-service
+arc info my-service
+arc status
+arc logs --service my-service
+```
+
+## Dependency boundaries
+
+| Dependency kind | Declared in | Managed by |
+|---|---|---|
+| Python package | `project.dependencies` | uv |
+| ARC service | `tool.arc.service.depends` | Registry and Forge install planning; Pulse startup order |
+| OS library/command | `tool.arc.service.system_dependencies` | Core checks and optional installer prerequisite handling |
+
+See [Service Runner](https://github.com/ARC-V2-AI/service-runner), [Core service lifecycle](https://github.com/ARC-V2-AI/core/blob/main/docs/SERVICES.md) and [Registry schemas](https://github.com/ARC-V2-AI/registry/tree/main/schemas).
