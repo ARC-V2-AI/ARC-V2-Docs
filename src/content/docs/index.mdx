@@ -18,9 +18,7 @@ hero:
 
 import { Card, CardGrid } from "@astrojs/starlight/components";
 
-Technical documentation for ARC V2.
-
-Find instructions for setting up the Core, configuring your environment, understanding the system and developing independent services.
+Technical documentation for the ARC V2 ecosystem, grounded in current repository implementations. Use the guides to install and operate ARC, and reference pages for service APIs, configuration, and developer contracts.
 
 ## Getting started
 
@@ -60,6 +58,27 @@ Find instructions for setting up the Core, configuring your environment, underst
   <Card title="Operation" href="/operation/" icon="terminal">
     Learn about startup, installation, supervision and runtime management.
   </Card>
+</CardGrid>
+
+
+
+## System reference
+
+<CardGrid>
+  <Card title="Core CLI" href="/reference/core-cli/" icon="terminal">Commands for startup, Registry-backed installation, status, logs, updates and ARC Code.</Card>
+  <Card title="Inference Runtime" href="/reference/inference-runtime/" icon="server">OpenAI-compatible endpoints, context lifecycle, events, multimodal inputs and Runtime configuration.</Card>
+  <Card title="Inference Client" href="/reference/inference-client/" icon="code">Python SDK, Agent orchestration, tools, durable sessions, files and Runtime context boundaries.</Card>
+  <Card title="Memory Service" href="/reference/memory-service/" icon="database">Persistent identity, directives, retrieval, namespaces and local HTTP API.</Card>
+  <Card title="Registry" href="/reference/registry/" icon="list">Official service catalog, metadata schema, refs and release coordination.</Card>
+  <Card title="Installer" href="/reference/installer/" icon="download">ARCI modes, options, Registry handoff and bootstrap trust boundary.</Card>
+</CardGrid>
+
+## Development and operations
+
+<CardGrid>
+  <Card title="Development workflow" href="/development/" icon="git-branch">Repository ownership, CI checks, cross-project contracts and release/tag sequence.</Card>
+  <Card title="Operate ARC" href="/operation/" icon="activity">Start, inspect, stop, update and troubleshoot Core and services.</Card>
+  <Card title="Environment variables" href="/configuration/environment-variables/" icon="setting">Core configuration precedence and settings owned by Runtime and Memory.</Card>
 </CardGrid>
 
 ## About the project
