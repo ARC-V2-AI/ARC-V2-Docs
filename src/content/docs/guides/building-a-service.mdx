@@ -1,13 +1,15 @@
 ---
 title: Building an ARC Service
-description: Package a service with Runner metadata, readiness checks and Registry registration.
+description: Package a service with Runner metadata, readiness checks, typed broker communication and Registry registration.
 ---
 
 import { Aside, Badge, FileTree, Steps } from '@astrojs/starlight/components';
 
 <Badge text="Developer guide" variant="note" /> <Badge text="Python 3.11+" variant="note" />
 
-An ARC service is a Python package that Forge installs, Pulse supervises and Service Runner executes. Keep package dependencies, ARC-service dependencies and OS dependencies separate.
+An ARC service is a Python package that Forge installs, Pulse supervises and Service Runner executes. A service can expose typed request/response methods, streaming methods and event subscriptions through the ARC Communication Broker.
+
+Keep package dependencies, ARC-service dependencies and OS dependencies separate. The broker communication contract is a runtime interface; it is not the same as the install metadata in `pyproject.toml`.
 
 ## Minimal project layout
 
@@ -18,6 +20,7 @@ An ARC service is a Python package that Forge installs, Pulse supervises and Ser
       - my_arc_service/
         - __init__.py
         - service.py
+        - contracts.py
     - tests/
       - test_service.py
 </FileTree>
@@ -49,9 +52,9 @@ system_dependencies = []
 
 | Field | Meaning |
 |---|---|
-| `id` | Stable ARC service ID used by Forge and Registry. |
+| `id` | Stable ARC service ID used by Forge, Registry and broker routing. |
 | `module` | Python module containing the service entry point. |
-| `depends` | Other ARC service IDs, not Python package names. |
+| `depends` | Other ARC service IDs required at startup, not Python package names. |
 | `system_dependencies` | OS libraries or commands checked by Core. |
 | `restart` / `health` | Pulse restart and unhealthy-service policy. |
 
@@ -96,7 +99,190 @@ class MyService(Service):
 
 Runner provides the process entry point and service context. Use `ctx.env` for service configuration and `ctx.logger` for structured logging. Health checks should not perform long-running work.
 
-## 3. Test, build and register
+## 3. Expose service methods through the broker
+
+Service-to-service communication is provided by the Service Runner communication API. A service connects to the Core-owned Communication Broker over the local socket configured through `ARC_COMMUNICATION_SOCKET`. The runner-side `CommunicationClient` performs the handshake and advertises the service ID, protocol version, RPC method names and event subscriptions.
+
+The current communication API supports three patterns:
+
+| Pattern | Decorator / API | Use it for |
+|---|---|---|
+| Request/response RPC | `@rpc_method` | A caller needs one typed result, such as a memory search or embedding request. |
+| Streaming RPC | `@rpc_stream` | A caller needs multiple typed events over one request, with cancellation. |
+| Durable events | `@event_handler` and `ctx.events.publish()` | Publish an event for subscribers; Core stores and delivers it with acknowledgement/retry behavior. |
+
+### Define typed request and response models
+
+RPC contracts use Pydantic models. The request and response types are declared by the service implementation and used by both the handler and the caller.
+
+```python
+from pydantic import BaseModel
+from arc_service.communication import rpc_method
+
+class SearchRequest(BaseModel):
+    query: str
+    limit: int = 10
+
+class SearchResult(BaseModel):
+    memory_id: str
+    text: str
+    score: float
+
+class SearchResponse(BaseModel):
+    results: list[SearchResult]
+
+class MemoryService(Service):
+    @rpc_method(request=SearchRequest, response=SearchResponse)
+    async def search(self, request: SearchRequest) -> SearchResponse:
+        matches = await self._search_index(request.query, request.limit)
+        return SearchResponse(results=matches)
+```
+
+The decorator registers the method as a broker-callable RPC binding. The method name defaults to the Python function name; an explicit `name=` can provide a public RPC method name. Duplicate names are rejected during binding discovery.
+
+### Streaming RPC
+
+A streaming RPC declares a Pydantic request model and a Pydantic event model (or union of event models). The handler returns an async iterable. The caller receives typed events until the stream ends or is cancelled.
+
+```python
+from collections.abc import AsyncIterable
+from pydantic import BaseModel
+from arc_service.communication import rpc_stream
+
+class GenerateRequest(BaseModel):
+    prompt: str
+
+class TokenEvent(BaseModel):
+    token: str
+
+class GenerationDone(BaseModel):
+    finish_reason: str
+
+@rpc_stream(
+    request=GenerateRequest,
+    event=TokenEvent | GenerationDone,
+)
+async def generate(self, request: GenerateRequest) -> AsyncIterable:
+    ...
+```
+
+Streaming is appropriate for incremental output. Use ordinary RPC for a single response and events for decoupled notifications.
+
+### Subscribe to durable events
+
+An event handler declares the event type and payload schema. A successful handler return acknowledges delivery. If it raises an exception, the event remains unacknowledged and Core can retry it (at-least-once delivery).
+
+```python
+from pydantic import BaseModel
+from arc_service.communication import event_handler, EventEnvelope
+
+class MemoryUpdated(BaseModel):
+    memory_id: str
+
+@event_handler("memory.updated", payload=MemoryUpdated)
+async def on_memory_updated(self, event: EventEnvelope[MemoryUpdated]) -> None:
+    await self.refresh_cache(event.payload.memory_id)
+```
+
+Publish an event with a typed Pydantic payload:
+
+```python
+receipt = await self.ctx.events.publish(
+    "memory.updated",
+    MemoryUpdated(memory_id="mem-123"),
+)
+```
+
+The publish receipt includes the broker event ID and the number of subscribers queued for delivery. Event types use a stable identifier such as `memory.updated`; payload models define the schema.
+
+## 4. Request another service's capability
+
+The service context exposes a Service Directory at `ctx.services`. A caller identifies the target by its registered service ID and invokes a public method using typed request and response models.
+
+```python
+from arc_service.communication import SearchRequest, SearchResponse
+
+response = await self.ctx.services.call(
+    "memory",
+    "search",
+    SearchRequest(query="project decisions", limit=5),
+    response_model=SearchResponse,
+    timeout=10.0,
+)
+```
+
+The call flow is:
+
+```mermaid
+sequenceDiagram
+    participant A as Calling Service
+    participant C as Communication Client
+    participant B as Core Broker
+    participant M as Target Service
+    A->>C: ctx.services.call(service_id, method, request)
+    C->>B: RPC call (ID, target, method, payload)
+    B->>M: RPC request (ID, caller, method, payload)
+    M->>M: Validate request and run handler
+    M->>B: RPC result (ID, ok, payload/error)
+    B->>C: RPC result
+    C->>A: Typed response model
+```
+
+The broker routes the call; it does not implement the target capability. The target service owns validation, execution and its response.
+
+### Service discovery and availability
+
+```python
+services = await self.ctx.services.list()
+
+if await self.ctx.services.is_available("memory"):
+    response = await self.ctx.services.call(...)
+```
+
+The directory returns connected service summaries, including service ID, active status, exposed method names and event subscriptions. Availability only indicates that the service is connected and active; it does not guarantee a particular operation will succeed. Handle service-unavailable and remote-call errors at the call site.
+
+### Communication errors
+
+The communication client provides typed errors for common failure cases:
+
+| Error | Meaning |
+|---|---|
+| `CommunicationUnavailableError` | The broker connection is missing or unavailable. |
+| `HandshakeRejectedError` | The broker rejected the service handshake; reconnecting without fixing the mismatch will not help. |
+| `ServiceUnavailableError` | The target service is not currently connected. |
+| `RemoteCallError` | The remote method rejected the request or failed during execution. |
+| `RpcTimeoutError` | The call did not complete before its timeout. |
+| `ProtocolError` | The message or returned payload did not match the communication protocol/schema. |
+| `EventQueueFullError` | The durable event queue could not accept the publish operation. |
+
+Use timeouts for RPC calls and treat remote service failures as expected operational conditions. Do not assume a remote call is equivalent to an in-process Python function call.
+
+## 5. Communication protocol and boundaries
+
+The service-side protocol is versioned JSON Lines over a persistent local socket. The initial `hello` handshake advertises:
+
+- `service_id`
+- `protocol_version`
+- `rpc_methods`
+- `subscriptions`
+
+Core owns routing and durable event storage. Service Runner provides the typed client, protocol models, binding discovery, request validation and handler dispatch on the service side.
+
+| Responsibility | Owner |
+|---|---|
+| Service install and registration | Forge / Registry |
+| Process lifecycle, readiness, health and restart | Pulse / Service Runner |
+| Broker routing and durable event queue | ARC Core Communication Broker |
+| Public method implementation and business logic | Target service |
+| Typed service-side RPC/event API | Service Runner communication module |
+
+The service should not implement the socket wire protocol directly or launch/supervise other services. Use the Runner's communication API.
+
+<Aside type="caution" title="Runtime contract vs. install metadata">
+  `[tool.arc.service]` currently declares service identity, module, lifecycle policy and dependencies. RPC methods and event subscriptions are discovered from decorated handlers at runtime and advertised in the broker handshake. They are not currently declared as a separate static capability manifest in the Registry metadata.
+</Aside>
+
+## 6. Test, build and register
 
 ```bash
 uv sync
@@ -110,7 +296,7 @@ Add the service to [ARC Registry](https://github.com/ARC-V2-AI/registry). The Re
   Use a published release tag in the Registry for stable deployments. Forge records the resolved source commit in `~/arc/arc.lock`, so the installed revision can be audited.
 </Aside>
 
-## 4. Install and inspect locally
+## 7. Install and inspect locally
 
 ```bash
 arc list --native
@@ -128,4 +314,4 @@ arc logs --service my-service
 | ARC service | `tool.arc.service.depends` | Registry and Forge install planning; Pulse startup order |
 | OS library/command | `tool.arc.service.system_dependencies` | Core checks and optional installer prerequisite handling |
 
-See [Service Runner](https://github.com/ARC-V2-AI/service-runner), [Core service lifecycle](https://github.com/ARC-V2-AI/core/blob/main/docs/SERVICES.md) and [Registry schemas](https://github.com/ARC-V2-AI/registry/tree/main/schemas).
+See [Service Runner](https://github.com/ARC-V2-AI/service-runner), [Communication API source](https://github.com/ARC-V2-AI/service-runner/blob/main/src/arc_service/communication.py), [Core service lifecycle](https://github.com/ARC-V2-AI/core/blob/main/docs/SERVICES.md) and [Registry schemas](https://github.com/ARC-V2-AI/registry/tree/main/schemas).
