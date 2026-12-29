@@ -10,21 +10,21 @@
 :root {
   color-scheme: dark;
 
-  --arc-canvas: #171815;
-  --arc-surface: #1e201c;
-  --arc-surface-raised: #242720;
-  --arc-surface-hover: #2a2e26;
-  --arc-text: #f0f1e9;
-  --arc-muted: #b0b3a9;
-  --arc-faint: #85897f;
-  --arc-border: #383a34;
-  --arc-border-strong: #51564a;
-  --arc-accent: #9bce88;
-  --arc-accent-strong: #17a579;
-  --arc-mint: #a1e7c7;
-  --arc-amber: #d9b873;
-  --arc-green: #91c97d;
-  --arc-danger: #d8937f;
+  --arc-canvas: #141311;
+  --arc-surface: #1D1A16;
+  --arc-surface-raised: #25211C;
+  --arc-surface-hover: #302A23;
+  --arc-text: #F2E9DC;
+  --arc-muted: #B9AA98;
+  --arc-faint: #A09283;
+  --arc-border: #383129;
+  --arc-border-strong: #514538;
+  --arc-accent: #D99A66;
+  --arc-accent-strong: #E5AD7F;
+  --arc-mint: #9DBBD0;
+  --arc-amber: #E3C17B;
+  --arc-green: #A7C6A7;
+  --arc-danger: #E4A096;
 
   /* Starlight's semantic palette: dark mode is the root theme. */
   --sl-color-white: var(--arc-text);
@@ -38,31 +38,31 @@
   --sl-color-gray-7: var(--arc-surface);
 
   --sl-color-bg: var(--arc-canvas);
-  --sl-color-bg-nav: rgba(23, 24, 21, 0.96);
-  --sl-color-bg-sidebar: #191a17;
+  --sl-color-bg-nav: rgba(20, 19, 17, 0.96);
+  --sl-color-bg-sidebar: #181613;
   --sl-color-hairline: var(--arc-border);
   --sl-color-hairline-light: #30342c;
 
-  --sl-color-accent-low: #303d2b;
+  --sl-color-accent-low: #39271C;
   --sl-color-accent: var(--arc-accent);
-  --sl-color-accent-high: #c8e4b9;
+  --sl-color-accent-high: #F2C49E;
 
   /* Starlight callout/badge colors, adapted to ARC's restrained palette. */
-  --sl-color-blue-low: #303d2b;
+  --sl-color-blue-low: #39271C;
   --sl-color-blue: var(--arc-accent);
-  --sl-color-blue-high: #c8e4b9;
-  --sl-color-green-low: #283924;
+  --sl-color-blue-high: #F2C49E;
+  --sl-color-green-low: #202B22;
   --sl-color-green: var(--arc-green);
   --sl-color-green-high: #c4e8b4;
-  --sl-color-orange-low: #41351d;
+  --sl-color-orange-low: #312819;
   --sl-color-orange: var(--arc-amber);
-  --sl-color-orange-high: #f0d49b;
-  --sl-color-red-low: #422922;
+  --sl-color-orange-high: #F2D9A5;
+  --sl-color-red-low: #33201E;
   --sl-color-red: var(--arc-danger);
-  --sl-color-red-high: #f2b4a4;
+  --sl-color-red-high: #F3C0B5;
 
-  --sl-font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sl-font: 'Geist Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sl-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --sl-content-width: 52rem;
   --sl-sidebar-width: 18rem;
   --sl-nav-height: 4.75rem;
@@ -149,7 +149,7 @@ body::before {
   pointer-events: none;
   opacity: 0.12;
   background:
-    linear-gradient(180deg, rgba(143, 174, 111, 0.035), transparent 44%),
+    linear-gradient(180deg, rgba(217, 154, 102, 0.035), transparent 44%),
     repeating-linear-gradient(0deg, rgba(234, 239, 220, 0.012) 0 1px, transparent 1px 4px);
 }
 
@@ -159,7 +159,7 @@ body::before {
 }
 
 ::selection {
-  background: rgba(23, 165, 121, 0.32);
+  background: rgba(217, 154, 102, 0.28);
   color: #fff;
 }
 
@@ -485,6 +485,64 @@ starlight-toc a[aria-current='true'],
   background: #f7f1e4;
   color: #62583f;
 }
+
+
+/* Forge semantic tokens and Starlight integration. */
+:root,:root[data-theme='dark'] {
+ --forge-bg-canvas:#141311;--forge-bg-surface-1:#1D1A16;--forge-bg-surface-2:#25211C;--forge-bg-surface-3:#302A23;--forge-bg-inset:#100F0D;
+ --forge-border-default:#383129;--forge-border-strong:#514538;--forge-border-accent:#D99A66;
+ --forge-text-primary:#F2E9DC;--forge-text-secondary:#B9AA98;--forge-text-muted:#A09283;
+ --forge-accent:#D99A66;--forge-accent-hover:#E5AD7F;--forge-accent-pressed:#B9774E;--forge-accent-subtle:#39271C;--forge-accent-on:#171411;
+ --forge-success:#A7C6A7;--forge-warning:#E3C17B;--forge-error:#E4A096;--forge-info:#9DBBD0;--forge-running:#D99A66;
+ --forge-radius-xs:3px;--forge-radius-sm:5px;--forge-radius-md:8px;--forge-radius-lg:12px;--forge-radius-xl:16px;
+ --forge-space-1:4px;--forge-space-2:8px;--forge-space-3:12px;--forge-space-4:16px;--forge-space-6:24px;--forge-space-8:32px;
+ --forge-motion-fast:100ms;--forge-motion-standard:160ms;--forge-motion-emphasis:240ms;--forge-ease-standard:cubic-bezier(.2,0,0,1);
+ --forge-focus-ring:0 0 0 2px rgb(217 154 102 / 25%);
+ --sl-color-blue-low:#1E2A33;--sl-color-blue:#9DBBD0;--sl-color-blue-high:#C4D8E6;
+}
+:root[data-theme='light'] {
+ --forge-bg-canvas:#F3F0EA;--forge-bg-surface-1:#FAF8F3;--forge-bg-surface-2:#FFFFFF;--forge-bg-surface-3:#EAE4DA;--forge-bg-inset:#E7E1D8;
+ --forge-border-default:#DED6CA;--forge-border-strong:#C8BBAA;--forge-border-accent:#975A35;
+ --forge-text-primary:#25211C;--forge-text-secondary:#62594F;--forge-text-muted:#72685E;
+ --forge-accent:#975A35;--forge-accent-hover:#82492D;--forge-accent-pressed:#704027;--forge-accent-subtle:#F1E3D7;--forge-accent-on:#FFFFFF;
+ --forge-success:#426E4C;--forge-warning:#80591A;--forge-error:#9A443D;--forge-info:#3D6988;--forge-running:#975A35;
+ --sl-color-blue-low:#E6EFF5;--sl-color-blue:#3D6988;--sl-color-blue-high:#294F69;
+}
+:root[data-theme='dark']{color-scheme:dark;--sl-color-bg-nav:rgba(20,19,17,.96);--sl-color-bg-sidebar:#181613}
+:root[data-theme='light']{color-scheme:light;--sl-color-bg-nav:rgba(250,248,243,.96);--sl-color-bg-sidebar:#EEE9E0}
+header.header{box-shadow:none}.site-title{letter-spacing:-.025em}.site-title img{width:1.75rem;height:1.75rem}
+.sidebar-content a{border-radius:var(--forge-radius-xs)}
+.sidebar-content a[aria-current='page']{box-shadow:inset 2px 0 0 var(--arc-accent);background:color-mix(in srgb,var(--arc-accent) 12%,transparent)}
+.sidebar-content summary{font-size:.68rem;letter-spacing:.075em}
+.sl-markdown-content{max-width:100%;line-height:1.78}
+.sl-markdown-content h1{letter-spacing:-.045em}.sl-markdown-content h2{letter-spacing:-.035em}
+.sl-markdown-content a:not([class]){color:var(--arc-accent);text-decoration-color:color-mix(in srgb,var(--arc-accent) 42%,transparent)}
+.sl-markdown-content a:not([class]):hover{color:var(--arc-accent-strong)}
+.sl-markdown-content :not(pre)>code{border-radius:var(--forge-radius-xs);background:var(--arc-surface-raised)}
+.expressive-code{--ec-brdRad:var(--forge-radius-sm)}.sl-markdown-content pre{border-radius:var(--forge-radius-sm)}
+.card,.sl-link-card{border-radius:var(--forge-radius-md);transition:border-color var(--forge-motion-fast) var(--forge-ease-standard),background-color var(--forge-motion-fast) var(--forge-ease-standard)}
+.card:hover,.sl-link-card:hover{border-color:var(--arc-border-strong);background:var(--arc-surface-raised)}
+.sl-link-card:hover{transform:none}.starlight-aside{border-radius:var(--forge-radius-sm)}
+.pagination-links a{border-radius:var(--forge-radius-sm)}
+.arc-home-intro{max-width:54rem}.arc-home-lead{max-width:48rem;font-size:clamp(1.02rem,1.7vw,1.17rem)}
+.arc-doc-index{border-top-color:var(--arc-border)}
+.arc-doc-index a{transition:color var(--forge-motion-fast) var(--forge-ease-standard),background-color var(--forge-motion-fast) var(--forge-ease-standard)}
+.arc-doc-index a:hover{background:color-mix(in srgb,var(--arc-accent) 4%,transparent)}
+.arc-doc-index__label{color:var(--arc-faint);font-size:.64rem;letter-spacing:.055em}
+.arc-doc-index a:hover strong{color:var(--arc-accent)}
+.arc-eyebrow{color:var(--arc-faint);font-size:.66rem;letter-spacing:.1em}
+.arc-status{border-color:var(--arc-border-strong);border-radius:var(--forge-radius-xs);background:var(--arc-surface-raised);color:var(--arc-muted)}
+.arc-status::before{border-radius:50%;background:var(--arc-green)}
+.arc-pill{border-radius:var(--forge-radius-xs)}.arc-pill--planned{color:var(--arc-amber)}
+.arc-contract{border-color:var(--arc-border);border-radius:var(--forge-radius-sm);background:var(--arc-surface);color:var(--arc-text)}
+.arc-safety-note{border-inline-start-color:var(--arc-amber);background:color-mix(in srgb,var(--arc-amber) 7%,var(--arc-surface));color:var(--arc-muted)}
+.arc-mermaid__canvas{border-radius:var(--forge-radius-sm);background:var(--forge-bg-inset)}
+.arc-mermaid__output svg{overflow:visible}
+.sl-markdown-content table{border-color:var(--arc-border)}
+.sl-markdown-content th{background:var(--arc-surface-raised)}
+.sl-markdown-content :is(th,td){border-color:var(--arc-border)}
+@media(max-width:50rem){.sidebar-pane{border-inline-end:0}.arc-home-intro{margin-bottom:2rem}.arc-home-actions{align-items:stretch}.arc-home-actions .sl-link-button{flex:1 1 12rem}}
+@media(max-width:34rem){.sl-markdown-content{overflow-wrap:anywhere}.sl-markdown-content pre{overflow-x:auto}.sl-markdown-content table{display:block;overflow-x:auto}}
 
 /* -------------------------------------------------------------------------- */
 /* Responsive and reduced-motion behavior                                    */
