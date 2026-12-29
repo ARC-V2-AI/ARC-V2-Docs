@@ -16,7 +16,8 @@ export default defineConfig({
         src: './src/assets/arc-mark.svg',
         alt: 'ARC V2',
       },
-      favicon: '/ARC-V2-Docs/favicon.svg',
+      // Starlight applies Astro's configured `base` to public asset URLs.
+      favicon: '/favicon.svg',
       social: [
         {
           icon: 'github',

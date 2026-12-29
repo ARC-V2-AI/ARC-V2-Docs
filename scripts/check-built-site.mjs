@@ -22,6 +22,22 @@ for (const page of requiredPages) {
 }
 
 const home = readFileSync(join(dist, 'index.html'), 'utf8');
+
+// Public assets are copied to the build root. Starlight/Astro must add the
+// configured GitHub Pages base exactly once when rendering the favicon URL.
+assert.ok(existsSync(join(dist, 'favicon.svg')), 'Missing public favicon in the build output.');
+assert.ok(
+  home.includes('href="/ARC-V2-Docs/favicon.svg"'),
+  'Homepage favicon link is missing the GitHub Pages base path.',
+);
+assert.ok(
+  !home.includes('href="/ARC-V2-Docs/ARC-V2-Docs/favicon.svg"'),
+  'Homepage favicon link contains the base path twice.',
+);
+assert.ok(
+  !home.includes('href="/favicon.svg"'),
+  'Homepage favicon link bypasses the GitHub Pages base path.',
+);
 for (const route of [
   'getting-started/',
   'architecture/',
